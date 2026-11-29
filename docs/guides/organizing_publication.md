@@ -14,6 +14,39 @@ The deployment input is `data/public/2026/`. It contains `program.json`, the
 allowlisted artifacts at the public root: `book.pdf`, `book.docx`, `program.ics`,
 `dossiers/<public-id>.md`, and `participants/<public-id>.md` when available.
 
+### Reproduce the explorer locally
+
+Start with the approved snapshot already in the repository. From the repository
+root, provision the locked Python environment once:
+
+```bash
+uv sync --locked --extra dev
+```
+
+The remaining steps can run offline. The program gate validates the edition and
+approved tree, reports which publication elements are present, and builds a
+temporary site. Use the site arm to keep a second copy for inspection:
+
+```bash
+UV_OFFLINE=1 ./gate.sh program
+preview_dir="$(mktemp -d)"
+UV_OFFLINE=1 GATE_SITE_OUT="$preview_dir/site" ./gate.sh site
+test -s "$preview_dir/site/index.html"
+```
+
+Edition validation reads the research scaffold and can warn about missing
+rows there. The public-tree and readiness checks that follow read the approved
+snapshot in `data/public/2026/`.
+
+Open `$preview_dir/site/index.html` in a browser. Find a session in the explorer
+and compare its time with the corresponding UTC entry in the approved
+`program.json`. Follow an available local download from the preview to see how
+the manifest controls what the build carries. The output target must be a new
+path each time. This exercise uses approved public files and writes the site
+only to the chosen temporary directory.
+
+### Build through the Python API
+
 ```python
 from pathlib import Path
 from symposium.organizing.publication import verify_public_tree
