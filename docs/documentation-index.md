@@ -18,7 +18,8 @@ is the hub (what to read for which job); this page is the complete list, and
 
 | Document | Read it for |
 | --- | --- |
-| [Organizer publication](guides/organizing_publication.md) | Private intake, consent, native artifacts, review, Pages |
+| [Public site preview](guides/public_site_preview.md) | Local build from the approved public snapshot |
+| [Organizer publication](guides/organizing_publication.md) | Private intake, consent, native artifacts, review, and Pages |
 | [2026 research inputs](guides/2026_setup.md) | CSV schema, presenter exports, preflight |
 | [Methods](architecture/methods.md) | Source provenance, next-intake review, interpretation limits |
 | [Integration catalog](architecture/integrations.md) | Reviewed repositories and task-specific handoffs |
@@ -40,7 +41,7 @@ is the hub (what to read for which job); this page is the complete list, and
 | [Migration](development/migration.md) | Runtime transition and preserved historical inputs |
 | [uv setup](../UV_SETUP.md) | Environment selection and troubleshooting |
 | [Test suite](../tests/README.md) | Fast and full arms, focused runs, live-provider opt-in |
-| [GNN conformance](../.github/GNN.md) | Pin file, parsing scope, workflow job key |
+| [GNN conformance](../.github/GNN.md) | Pinned upstream exemplar check and workflow scope |
 
 ## Contributing and policy
 

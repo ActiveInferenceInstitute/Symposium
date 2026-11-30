@@ -262,6 +262,7 @@ mapping, approval checks, native abstract-book production, and deployment bounda
 - [Method catalog](docs/architecture/integrations.md), [indexing](docs/architecture/discovery.md), [credentials](docs/reference/credentials.md).
 - [2026 organizer guide](docs/guides/2026_setup.md): inputs, schema, readiness, analysis, review.
 - [Documentation index](docs/README.md): user, API, architecture, and development guides.
+- [Public site preview](docs/guides/public_site_preview.md) for a local build from the approved snapshot.
 - [Data guide](data/README.md): historical and current data organization.
 - [Changelog](CHANGELOG.md), [citation](CITATION.cff), [license](LICENSE).
 - [Contributing](docs/development/contributing.md), [issues](https://github.com/ActiveInferenceInstitute/Symposium/issues).
