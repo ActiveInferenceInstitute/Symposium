@@ -9,6 +9,7 @@ not evidence of autonomous orchestration, provider failover or verified outcomes
 | When changing | Read first |
 |---|---|
 | Public intake, consent, manifests, dossiers or native book rendering | [Organizer workflow](docs/guides/organizing_publication.md) and [organizing map](src/symposium/organizing/AGENTS.md) |
+| Local preview of the approved program | [Public site preview](docs/guides/public_site_preview.md) and [site builder](src/symposium/organizing/site.py) |
 | Method signposting, repository catalog or website indexing | [Discovery contract](docs/architecture/discovery.md), [method boundaries](docs/architecture/methods.md), `organizing/ecosystem.py` and `organizing/discovery.py` |
 | Provider configuration or paid research | [Credential boundaries](docs/reference/credentials.md), [API contract](docs/reference/api_guide.md) and actual `core/api.py` / `core/config.py` |
 | Research-input schema or editions | [2026 input guide](docs/guides/2026_setup.md) and `core/edition.py` |
