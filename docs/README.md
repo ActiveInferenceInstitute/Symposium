@@ -13,7 +13,8 @@ remain evidence of their own releases, not current test or deployment results.
 | [uv setup](../UV_SETUP.md) | Environment selection and troubleshooting |
 | [Development](development/development.md) | Gate arms, CI jobs, checks and release boundaries |
 | [Gate measurements](_generated/gate-measurements.md) | Generated wall time per gate arm (script-refreshed) |
-| [Organizer publication](guides/organizing_publication.md) | Private intake, consent, artifacts, review and Pages |
+| [Public site preview](guides/public_site_preview.md) | Build and inspect the approved program locally |
+| [Organizer publication](guides/organizing_publication.md) | Private intake, consent, artifact assembly, review, and Pages |
 | [Integration catalog](architecture/integrations.md) | Reviewed repository evidence and task-specific handoffs |
 | [Discovery and indexing](architecture/discovery.md) | Canonical pages, sitemap, machine indexes and crawler limits |
 | [Credentials](reference/credentials.md) | Optional provider/bridge access and keyless operation |
@@ -28,7 +29,7 @@ remain evidence of their own releases, not current test or deployment results.
 | [Architecture](architecture/architecture.md) | Module responsibilities and separate data paths |
 | [3.4.0 release record](releases/release_3_4_0.md) | Final 2026 book, individual credits, recordings and publication status |
 | [3.3.0 release record](releases/release_3_3_0.md) | Final-lineup book on Zenodo, lineup changes, verified asset hashes and public-data scope |
-| [GNN conformance](../.github/GNN.md) | Pin file, revision, parsing scope and workflow job key |
+| [GNN conformance](../.github/GNN.md) | Pinned upstream exemplar check and workflow scope |
 | [3.2.0 release record](releases/release_3_2_0.md) | Published book and GitHub release, verified asset hashes, public-data scope and deployment results |
 | [Contributing](development/contributing.md) | Scoped changes and review expectations |
 | [Migration](development/migration.md) | Runtime transition and preserved historical inputs |
