@@ -29,7 +29,7 @@ environment. `test-fast` is local-only; CI runs `test`.
 | `program` | CLI version, edition scaffold validation, approved public tree, readiness, site render into a temporary directory |
 | `site` | `symposium organize site` into `$GATE_SITE_OUT`, or a fresh temporary directory when unset; an existing path is refused (the Pages workflow sets `_site`) |
 | `docs` | [`scripts/check_docs.py`](../../scripts/check_docs.py): relative links, docs index completeness, gate-arm list |
-| `gnn` | pinned GNN parser in an isolated `.gate/gnn` environment; [`scripts/gnn_conformance.py`](../../scripts/gnn_conformance.py) verifies it against `.github/gnn-pin.json` |
+| `gnn` | Pinned parser in an isolated `.gate/gnn` environment. The [conformance job](../../.github/GNN.md) checks the upstream exemplar while the repository has no local GNN sketch. |
 
 `./gate.sh` with no arm runs `test-fast`: the six package-module suites without
 coverage instrumentation, the quickest signal that the package still imports and
