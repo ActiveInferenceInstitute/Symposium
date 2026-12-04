@@ -145,9 +145,9 @@ def test_final_2026_proceedings_are_discoverable_without_changing_program(bundle
     source = index.read_text()
     methods = (root / "methods.html").read_text()
     book = json.loads((root / "proceedings.json").read_text())
-    assert book["doi"] == "10.5281/zenodo.24409077"
+    assert book["doi"] == "10.5281/zenodo.24838459"
     assert book["concept_doi"] == "10.5281/zenodo.23986504"
-    assert book["published_on"] == "2026-11-21"
+    assert book["published_on"] == "2026-12-04"
     links = {attrs.get("href") for _, attrs in Tags(source).tags}
     assert {
         "#working-book",

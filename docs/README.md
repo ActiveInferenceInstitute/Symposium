@@ -27,6 +27,7 @@ remain evidence of their own releases, not current test or deployment results.
 | [Visualization](guides/csv_visualization_guide.md) | Local text plots and reproducibility limits |
 | [2026 participant and presenter figures](guides/visualizations_2026.md) | Public-cohort charts, approved-program summaries, missingness and reproducible artifact evidence |
 | [Architecture](architecture/architecture.md) | Module responsibilities and separate data paths |
+| [3.4.1 release record](releases/release_3_4_1.md) | 2026 Presenter Program abstract correction |
 | [3.4.0 release record](releases/release_3_4_0.md) | Final 2026 book, individual credits, recordings and publication status |
 | [3.3.0 release record](releases/release_3_3_0.md) | Final-lineup book on Zenodo, lineup changes, verified asset hashes and public-data scope |
 | [GNN conformance](../.github/GNN.md) | Pinned upstream exemplar check and workflow scope |
