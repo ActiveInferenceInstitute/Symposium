@@ -57,6 +57,7 @@ is the hub (what to read for which job); this page is the complete list, and
 
 | Document | Read it for |
 | --- | --- |
+| [3.4.1](releases/release_3_4_1.md) | 2026 Presenter Program abstract correction |
 | [3.4.0](releases/release_3_4_0.md) | Final 2026 book, corrected titles, individual credits and publication status |
 | [3.3.0](releases/release_3_3_0.md) | Final-lineup book, lineup changes, verified asset hashes, public-data scope |
 | [3.2.0](releases/release_3_2_0.md) | Published book and GitHub release, asset hashes, deployment results |

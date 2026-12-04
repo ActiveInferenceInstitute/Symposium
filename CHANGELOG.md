@@ -2,6 +2,11 @@
 
 All notable changes to the Symposium package.
 
+## [3.4.1] — 2026-12-04
+
+- Corrected the abstract of ‘Congruent Interaction Geometry’ at the presenter’s request.
+  See the [3.4.1 release record](docs/releases/release_3_4_1.md).
+
 ## [3.4.0] — 2026-11-21
 
 - Refresh the final 2026 program, dossiers, participant briefs, calendar, portraits,
