@@ -17,7 +17,7 @@
     "participant_registration_url": "https://registersymposium2026.activeinference.institute/",
     "presenter_registration_url": "https://2026present.activeinference.institute/",
     "program_url": "https://2026symposium.activeinference.institute/",
-    "snapshot_date_utc": "2026-11-21",
+    "snapshot_date_utc": "2026-12-04",
     "start_date": "2026-11-12",
     "timezone": "UTC",
     "title": "6th Applied Active Inference Symposium",
@@ -2354,8 +2354,8 @@
       "title": "Percepia: Perceptual Phenotyping from Conversation"
     },
     {
-      "abstract": "The Rosales-Gheuens framework challenges the assumption that brute-force energy alone saves open systems from collapse. In this session, we will introduce a testable, normalized physics layer that merges the Rosales congruence principle with Gheuens’ interaction geometry. Rather than replacing established physical laws, this framework acts as a powerful diagnostic tool that sits cleanly on top of them. Our core master equation posits that a system's survival requires geometrically aligned effective recovery multiplied by a structural congruence gate, minus total perturbation.\nCrucially, we will explore how this model bridges directly to Karl Friston’s Free Energy Principle. Friston dictates that systems persist by minimizing variational free energy, or \"surprise.\" We will demonstrate how our framework translates this active inference into hard physical variables, mathematically formalizing how a system must continuously minimize structural mismatch and physical dissipation to avoid shattering.\nTo ground the theory empirically, we will use Quantum Error Correction (QEC) as our primary physical anchor, mapping code decoders and physical error rates directly to aligned recovery and perturbation.\nInteractive Aspect:The session will conclude with a collaborative exercise where attendees can apply the framework's \"falsification matrix\" to a theoretical open system, testing how our bounded composite equation predicts system survival compared to simpler Markovian baselines.",
-      "abstract_sha256": "c11e491acb2cbdc1168560dd59fd8b34c93730cdb13ff63640eafc847c9d7c85",
+      "abstract": "When does cooperation give a group abilities that none of its members could develop alone? In Congruent Interaction Geometry, my talk for the 2026 Applied Active Inference Symposium, I explore that question through examples ranging from microbial colonies to communities sharing a watershed. I ask what makes those abilities last, and how we can test whether cooperation protects the resources the whole group depends on.",
+      "abstract_sha256": "e53689c140b3d3e3c7f653457f31641f17576edaab24f03e6abc16143b763b9d",
       "contribution_type": "Pre-recorded Video presentation",
       "id": "talk-81e4f2c68471e90d",
       "pictures": [],
