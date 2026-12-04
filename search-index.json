@@ -458,7 +458,7 @@
     {
       "id": "talk-81e4f2c68471e90d",
       "kind": "presentation",
-      "text": "The Rosales-Gheuens framework challenges the assumption that brute-force energy alone saves open systems from collapse. In this session, we will introduce a testable, normalized physics layer that merges the Rosales congruence principle with Gheuens’ interaction geometry. Rather than replacing established physical laws, this framework acts as a powerful diagnostic tool that sits cleanly on top of them. Our core master equation posits that a system's survival requires geometrically aligned effective recovery multiplied by a structural congruence gate, minus total perturbation.\nCrucially, we will explore how this model bridges directly to Karl Friston’s Free Energy Principle. Friston dictates that systems persist by minimizing variational free energy, or \"surprise.\" We will demonstrate how our framework translates this active inference into hard physical variables, mathematically formalizing how a system must continuously minimize structural mismatch and physical dissipation to avoid shattering.\nTo ground the theory empirically, we will use Quantum Error Correction (QEC) as our primary physical anchor, mapping code decoders and physical error rates directly to aligned recovery and perturbation.\nInteractive Aspect:The session will conclude with a collaborative exercise where attendees can apply the framework's \"falsification matrix\" to a theoretical open system, testing how our bounded composite equation predicts system survival compared to simpler Markovian baselines.",
+      "text": "When does cooperation give a group abilities that none of its members could develop alone? In Congruent Interaction Geometry, my talk for the 2026 Applied Active Inference Symposium, I explore that question through examples ranging from microbial colonies to communities sharing a watershed. I ask what makes those abilities last, and how we can test whether cooperation protects the resources the whole group depends on.",
       "title": "Congruent Interaction Geometry",
       "url": "index.html#presentation-talk-81e4f2c68471e90d"
     },
@@ -528,7 +528,7 @@
     {
       "id": "symposium-2026-proceedings",
       "kind": "publication",
-      "text": "Published proceedings, DOI 10.5281/zenodo.24409077",
+      "text": "Published proceedings, DOI 10.5281/zenodo.24838459",
       "title": "2026 Active Inference Symposium — Presenter Program",
       "url": "index.html#working-book"
     }

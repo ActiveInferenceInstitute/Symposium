@@ -129,7 +129,7 @@
         "symposium edition validate --year 2026"
       ],
       "credential_ids": [],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/2026_setup.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/guides/2026_setup.md",
       "id": "prepare-inputs",
       "repository_ids": [
         "start",
@@ -142,7 +142,7 @@
     {
       "commands": [],
       "credential_ids": [],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/methods.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/architecture/methods.md",
       "id": "express-models",
       "repository_ids": [
         "gnn",
@@ -158,7 +158,7 @@
         "symposium organize readiness --public-dir data/public/2026"
       ],
       "credential_ids": [],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/organizing_publication.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/guides/organizing_publication.md",
       "id": "check-program",
       "repository_ids": [],
       "summary": "Verify the approved publication tree and inspect pending text offline. Structural integrity and content readiness do not establish source freshness.",
@@ -171,7 +171,7 @@
       "credential_ids": [
         "instituteos-docs"
       ],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/organizing_publication.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/guides/organizing_publication.md",
       "id": "private-intake",
       "repository_ids": [],
       "summary": "Use the optional InstituteOS bridge only with separately configured SDK access and a reviewed mapping. Raw source records stay outside the public checkout. Start by inspecting the pull interface.",
@@ -182,7 +182,7 @@
         "symposium organize review-update --previous-public-dir data/public/2026 --candidate-public-dir \"$CANDIDATE_PUBLIC_DIR\" --output \"$SYMPOSIUM_PRIVATE_DIR/update-review.json\" --public-root ."
       ],
       "credential_ids": [],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/methods.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/architecture/methods.md",
       "id": "review-intake",
       "repository_ids": [
         "working-groups"
@@ -197,7 +197,7 @@
         "symposium organize book --help"
       ],
       "credential_ids": [],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/organizing_publication.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/guides/organizing_publication.md",
       "id": "render-book",
       "repository_ids": [
         "template"
@@ -212,7 +212,7 @@
       "credential_ids": [
         "openrouter"
       ],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/api_usage.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/reference/api_usage.md",
       "id": "openrouter-drafts",
       "repository_ids": [
         "start"
@@ -227,7 +227,7 @@
       "credential_ids": [
         "perplexity"
       ],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/perplexity_research.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/reference/perplexity_research.md",
       "id": "perplexity-research",
       "repository_ids": [
         "start"
@@ -238,7 +238,7 @@
     {
       "commands": [],
       "credential_ids": [],
-      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/methods.md",
+      "docs_url": "https://github.com/ActiveInferenceInstitute/Symposium/blob/main/docs/architecture/methods.md",
       "id": "continue-collaboration",
       "repository_ids": [
         "working-groups",
