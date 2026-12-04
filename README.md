@@ -6,13 +6,13 @@
 Python tools for presenter research profiles, participant learning plans, project
 proposals, text visualizations, and calendar exports for the Active Inference Symposium.
 
-**Version 3.4.0 publishes the final 2026 Presenter Program.**
+**Version 3.4.1 updates the 2026 Presenter Program.**
 Explore the [2026 public program](https://ActiveInferenceInstitute.github.io/Symposium/),
 including abstracts, consenting participant profiles, downloadable source dossiers,
 and the [PDF](data/public/2026/book.pdf) and [Word](data/public/2026/book.docx) books.
-Find the final book on [Zenodo](https://doi.org/10.5281/zenodo.24409077) and the
-[GitHub v3.4.0 release](https://github.com/ActiveInferenceInstitute/Symposium/releases/tag/v3.4.0). See the
-[release record](docs/releases/release_3_4_0.md) for downloads and verification.
+Find the book on [Zenodo](https://doi.org/10.5281/zenodo.24838459) and the
+[GitHub v3.4.1 release](https://github.com/ActiveInferenceInstitute/Symposium/releases/tag/v3.4.1). See the
+[release record](docs/releases/release_3_4_1.md) for downloads and verification.
 Private organizing inputs remain outside this repository;
 2024/2025 archives and the offline 2026 intake templates are preserved.
 
@@ -217,7 +217,7 @@ or identity changed. Readiness reports content gaps separately from file integri
 `--require-complete` fails when a published abstract or session title is missing.
 Neither command certifies fresh consent or publishes changes. Presenter
 profiles use only exact whole-label matches from reviewed current public sources.
-See the [final book release record](docs/releases/release_3_4_0.md) for the program snapshot.
+See the [book release record](docs/releases/release_3_4_1.md) for the program snapshot.
 See the
 [methods guide](docs/architecture/methods.md) for the boundaries between source-grounded public
 materials and optional AI-generated research drafts.
@@ -275,13 +275,13 @@ For the software:
 @software{symposium2026,
   title = {Symposium: Research Analysis Tools for Active Inference Symposium},
   author = {Active Inference Institute},
-  version = {3.4.0},
+  version = {3.4.1},
   year = {2026},
   url = {https://github.com/ActiveInferenceInstitute/Symposium}
 }
 ```
 
-For the book, cite the [version DOI](https://doi.org/10.5281/zenodo.24409077). The [all-versions book DOI](https://doi.org/10.5281/zenodo.23986504)
+For the book, cite the [version DOI](https://doi.org/10.5281/zenodo.24838459). The [all-versions book DOI](https://doi.org/10.5281/zenodo.23986504)
 resolves to the latest published edition. The repository and release
 metadata use the [MIT license](LICENSE).
 
