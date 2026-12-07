@@ -6,9 +6,9 @@ The canonical pin is [`.github/gnn-pin.json`](gnn-pin.json), schema
 | Field | Value |
 | --- | --- |
 | `repository` | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| `revision` | `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` |
-| `tag` | `v5.4.0` |
-| `recorded` | `2026-11-30` |
+| `revision` | `574a43ed25670d52e1e6c0a8418ab25cb2f47041` |
+| `tag` | `v6.0.0` |
+| `recorded` | `2026-12-06` |
 
 The pin file is the sole executable source of that revision: the job reads it and
 does not restate it, so a bump is one edit. The table above copies the values for
