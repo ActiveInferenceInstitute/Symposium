@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 # Every job runs `./gate.sh <arm>`. The arm definitions live only in gate.sh, so a
-# local run and this workflow cannot drift; see docs/development.md. Lint and docs
+# local run and this workflow cannot drift; see docs/development/development.md. Lint and docs
 # run once here rather than in every matrix entry, and the build/program arms run
 # on the 3.12 pin instead of all three interpreters.
 
