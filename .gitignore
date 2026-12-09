@@ -76,3 +76,25 @@ outputs/*_symposium/
 # Local gate environment and rendered site
 .gate/
 _site/
+
+# Large generated/retrieved files served from the large-files-2026-12 GitHub release
+# (see release-manifest.tsv; fetch with scripts/fetch_release_assets.sh)
+/archive/IntelligentSoftMatter/speakers/Alexander\ Govorov/works-2024-11-02T18-03-52.csv
+/archive/IntelligentSoftMatter/speakers/Gerhard\ Gompper/works-2024-11-02T17-33-42.csv
+/archive/IntelligentSoftMatter/speakers/Metin\ Sitti/works-2024-11-02T18-09-19.csv
+/archive/IntelligentSoftMatter/speakers/Wolfgang\ Parak/works-2024-11-02T18-14-57.csv
+/archive/ism_stream/ISM_Stream/Visualizations/catechism_proposals/catechism_proposals_word_importance.png
+/archive/ism_stream/ISM_Stream/Visualizations/catechism_proposals/catechism_proposals_wordcloud.png
+/archive/ism_stream/ISM_Stream/Visualizations/collaborative_proposals/collaborative_proposals_word_importance.png
+/archive/ism_stream/ISM_Stream/Visualizations/collaborative_proposals/collaborative_proposals_wordcloud.png
+/archive/ism_stream/ISM_Stream/Visualizations/fieldshift_analyses/fieldshift_analyses_word_importance.png
+/archive/ism_stream/ISM_Stream/Visualizations/fieldshift_analyses/fieldshift_analyses_wordcloud.png
+/archive/ism_stream/ISM_Stream/Visualizations/research_profiles/research_profiles_word_importance.png
+/archive/ism_stream/ISM_Stream/Visualizations/research_profiles/research_profiles_wordcloud.png
+/outputs/2025_symposium/column_summaries/wordcloud_active_inference_application.png
+/outputs/2025_symposium/column_summaries/wordcloud_challenges.png
+/outputs/2025_symposium/column_summaries/wordcloud_comments.png
+/outputs/2025_symposium/column_summaries/wordcloud_future_impact.png
+/outputs/visualizations/community_analysis.png
+/outputs/visualizations/similarity_network_spring.png
+/outputs/visualizations/word_cloud.png
