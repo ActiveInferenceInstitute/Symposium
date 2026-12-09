@@ -93,6 +93,12 @@ outputs/2026_symposium/               # Generated locally when processing runs
 └── visualizations/
 ```
 
+Large generated and retrieved files (historical `outputs/` visualizations and column word clouds,
+archived ISM figures and OpenAlex exports, each over 5 MB) are served from the
+[`large-files-2026-12` release](https://github.com/ActiveInferenceInstitute/Symposium/releases/tag/large-files-2026-12)
+instead of git; [`release-manifest.tsv`](release-manifest.tsv) lists them and
+`scripts/fetch_release_assets.sh` restores them with SHA-256 checks.
+
 ## Interactive interface
 
 ```bash
