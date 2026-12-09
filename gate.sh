@@ -18,6 +18,15 @@ PUBLIC_DIR="data/public/2026"
 RUFF_TARGETS=(src/ tests/ scripts/ run.py launch.py)
 GNN_ENV=".gate/gnn"
 
+# Arms that run project tools need the synced environment; say so instead of
+# failing with "Failed to spawn: ruff" or "No module named pytest".
+require_env() {
+  if ! uv run --no-sync python -c "import pytest, ruff, symposium" >/dev/null 2>&1; then
+    printf 'gate: the project environment is not synced; run: uv sync --locked --extra dev --python 3.12\n' >&2
+    exit 2
+  fi
+}
+
 arm_lint() {
   uv run --no-sync ruff check "${RUFF_TARGETS[@]}"
   uv run --no-sync ruff format --check "${RUFF_TARGETS[@]}"
@@ -89,12 +98,12 @@ arms() {
 
 run_arm() {
   case "$1" in
-    lint) "arm_lint" ;;
-    test) "arm_test" ;;
-    test-fast) "arm_test_fast" ;;
+    lint) require_env; "arm_lint" ;;
+    test) require_env; "arm_test" ;;
+    test-fast) require_env; "arm_test_fast" ;;
     build) "arm_build" ;;
-    program) "arm_program" ;;
-    site) "arm_site" ;;
+    program) require_env; "arm_program" ;;
+    site) require_env; "arm_site" ;;
     docs) "arm_docs" ;;
     gnn) "arm_gnn" ;;
     *) printf 'unknown arm: %s\n' "$1" >&2; exit 2 ;;

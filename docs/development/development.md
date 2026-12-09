@@ -18,7 +18,8 @@ command, and the workflow jobs run `./gate.sh <arm>` instead of restating the
 command, so a local run and CI cannot drift. Environment setup (`uv sync --locked
 --extra dev`) is the caller's job: every project `uv run` invocation uses
 `--no-sync`, while `build` runs `uv build` and `gnn` creates its own isolated
-environment. `test-fast` is local-only; CI runs `test`.
+environment. Without a synced environment, `lint`, `test`, `test-fast`, `program`
+and `site` exit 2 with the `uv sync` command to run. `test-fast` is local-only; CI runs `test`.
 
 | Arm | What it runs |
 | --- | --- |
