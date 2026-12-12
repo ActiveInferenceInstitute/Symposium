@@ -51,7 +51,7 @@
 
 | Task | Command | Working directory | Description |
 | --- | --- | --- | --- |
-| `test` | `./gate.sh test` | `.` | Run the full test suite and coverage gate through the repository gate. |
+| `test` | `./gate.sh test` | `.` | Run the full test suite and coverage gate through ./gate.sh. |
 
 ## Validation
 
