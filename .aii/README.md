@@ -42,12 +42,12 @@ Institute repositories without touching this project's own content. The schema i
 
 | Task | Command | Working directory | Description |
 | --- | --- | --- | --- |
-| `test` | `./gate.sh test` | `.` | Run the full test suite and coverage gate through the repository gate. |
+| `test` | `./gate.sh test` | `.` | Run the full test suite and coverage gate through ./gate.sh. |
 
 ## Links
 
-- **github:** https://github.com/ActiveInferenceInstitute/Symposium
-- **website:** https://www.activeinference.org
+- **github:** <https://github.com/ActiveInferenceInstitute/Symposium>
+- **website:** <https://www.activeinference.org>
 
 ## Validate
 
