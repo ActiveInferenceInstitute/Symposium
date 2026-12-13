@@ -1,0 +1,13 @@
+{
+  "figures": [
+    {
+      "caption": "Separate participant, presentation and session inputs. Use only approved fields and consented public profiles. Verify approved file names, payloads and digests.",
+      "filename": "steps.png",
+      "generated_by": "docs/manuscript/figures/steps.svg",
+      "label": "fig:opening-steps",
+      "metadata": {
+        "alt_text": "Separate participant, presentation and session inputs. Use only approved fields and consented public profiles. Verify approved file names, payloads and digests."
+      }
+    }
+  ]
+}
