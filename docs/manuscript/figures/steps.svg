@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1210" viewBox="0 0 1120 1210" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>From an abstract to a program</title><desc>Keep the source snapshot and review ledger private. Leave a missing abstract visible as pending. The public tree supplies static HTML and named downloads.</desc>
+<rect x="0" y="0" width="1120" height="1210" fill="#ffffff" stroke="none" stroke-width="1"/>
+<path d="M18.00 30.00 L1100.00 30.00" stroke="#141414" fill="none" stroke-width="3" />
+<text x="20.00" y="116.00" font-size="56" font-weight="700" text-anchor="start" fill="#ae1e26">01</text>
+<text x="210.00" y="116.00" font-size="50" font-weight="700" text-anchor="start" fill="#141414">Intake</text>
+<path d="M438.00 200.00 L496.00 200.00" stroke="#606060" fill="none" stroke-width="3" />
+<path d="M486 192 L500 200 L486 208" stroke="#606060" fill="none" stroke-width="3" />
+<rect x="212" y="158" width="212" height="84" fill="#ae1e26" stroke="none" stroke-width="1"/>
+<text x="318.00" y="209.00" font-size="25" font-weight="700" text-anchor="middle" fill="#ffffff">Source</text>
+<path d="M743.00 200.00 L801.00 200.00" stroke="#606060" fill="none" stroke-width="3" />
+<path d="M791 192 L805 200 L791 208" stroke="#606060" fill="none" stroke-width="3" />
+<rect x="517" y="158" width="212" height="84" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<text x="623.00" y="209.00" font-size="25" font-weight="700" text-anchor="middle" fill="#141414">Consent</text>
+<rect x="822" y="158" width="212" height="84" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<text x="928.00" y="209.00" font-size="25" font-weight="700" text-anchor="middle" fill="#141414">Program</text>
+<text x="20.00" y="318.00" font-size="31" font-weight="400" text-anchor="start" fill="#141414">Separate participant, presentation and session inputs.</text>
+<text x="20.00" y="372.00" font-size="30" font-weight="400" text-anchor="start" fill="#414141">Keep the source snapshot and review ledger private.</text>
+<path d="M18.00 421.00 L1100.00 421.00" stroke="#141414" fill="none" stroke-width="3" />
+<text x="20.00" y="507.00" font-size="56" font-weight="700" text-anchor="start" fill="#ae1e26">02</text>
+<text x="210.00" y="507.00" font-size="50" font-weight="700" text-anchor="start" fill="#141414">Project</text>
+<path d="M438.00 591.00 L496.00 591.00" stroke="#606060" fill="none" stroke-width="3" />
+<path d="M486 583 L500 591 L486 599" stroke="#606060" fill="none" stroke-width="3" />
+<rect x="212" y="549" width="212" height="84" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<text x="318.00" y="600.00" font-size="25" font-weight="700" text-anchor="middle" fill="#141414">Source</text>
+<path d="M743.00 591.00 L801.00 591.00" stroke="#606060" fill="none" stroke-width="3" />
+<path d="M791 583 L805 591 L791 599" stroke="#606060" fill="none" stroke-width="3" />
+<rect x="517" y="549" width="212" height="84" fill="#ae1e26" stroke="none" stroke-width="1"/>
+<text x="623.00" y="600.00" font-size="25" font-weight="700" text-anchor="middle" fill="#ffffff">Consent</text>
+<rect x="822" y="549" width="212" height="84" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<text x="928.00" y="600.00" font-size="25" font-weight="700" text-anchor="middle" fill="#141414">Program</text>
+<text x="20.00" y="709.00" font-size="31" font-weight="400" text-anchor="start" fill="#141414">Use only approved fields and consented public profiles.</text>
+<text x="20.00" y="763.00" font-size="30" font-weight="400" text-anchor="start" fill="#414141">Leave a missing abstract visible as pending.</text>
+<path d="M18.00 812.00 L1100.00 812.00" stroke="#141414" fill="none" stroke-width="3" />
+<text x="20.00" y="898.00" font-size="56" font-weight="700" text-anchor="start" fill="#ae1e26">03</text>
+<text x="210.00" y="898.00" font-size="50" font-weight="700" text-anchor="start" fill="#141414">Publish</text>
+<path d="M438.00 982.00 L496.00 982.00" stroke="#606060" fill="none" stroke-width="3" />
+<path d="M486 974 L500 982 L486 990" stroke="#606060" fill="none" stroke-width="3" />
+<rect x="212" y="940" width="212" height="84" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<text x="318.00" y="991.00" font-size="25" font-weight="700" text-anchor="middle" fill="#141414">Source</text>
+<path d="M743.00 982.00 L801.00 982.00" stroke="#606060" fill="none" stroke-width="3" />
+<path d="M791 974 L805 982 L791 990" stroke="#606060" fill="none" stroke-width="3" />
+<rect x="517" y="940" width="212" height="84" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<text x="623.00" y="991.00" font-size="25" font-weight="700" text-anchor="middle" fill="#141414">Consent</text>
+<rect x="822" y="940" width="212" height="84" fill="#ae1e26" stroke="none" stroke-width="1"/>
+<text x="928.00" y="991.00" font-size="25" font-weight="700" text-anchor="middle" fill="#ffffff">Program</text>
+<text x="20.00" y="1100.00" font-size="31" font-weight="400" text-anchor="start" fill="#141414">Verify approved file names, payloads and digests.</text>
+<text x="20.00" y="1154.00" font-size="30" font-weight="400" text-anchor="start" fill="#414141">The public tree supplies static HTML and named downloads.</text>
+<path d="M18.00 1205.00 L1100.00 1205.00" stroke="#141414" fill="none" stroke-width="3" />
+</svg>
