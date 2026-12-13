@@ -408,3 +408,27 @@ the public checkout and both trees. It never integrates the candidate, deletes
 records, infers renames, or interprets absence as consent revocation. Review changes
 and resolve identity/consent questions with organizers before publication. See
 [methods and evidence boundaries](../architecture/methods.md).
+
+## Using the session study guide
+
+Start with one title in the [study guide](../../specs/education/program-methods.json).
+Ask each reader to write down a prediction, a measurement and a result that
+would make them revise the prediction. Then compare answers. In the session on
+inferring generative models from choices, for example, an agent may keep
+choosing the same option because it expects a better outcome or because it
+has a strong prior over that policy. Ask which additional observation could
+distinguish these accounts. A good fit to the original choices alone leaves
+that distinction open.
+
+These are editorial prompts for independent study. The public program supplies
+the exact session IDs, titles and order. The prompts do not report presenter
+claims, attendance, outcomes or prerequisites. The sequence follows the event
+schedule and creates no dependency edges. No participant records or contact
+fields are part of the guide.
+
+When the public program changes, check it first with `./gate.sh program`.
+Compare each ID and title with the [approved snapshot](../../data/public/2026/program.json)
+and review the corresponding exercise. Keep the snapshot unchanged during
+editorial review. Use `uv run --no-sync python -m pytest --no-cov tests/test_program_education.py`
+for the focused comparison. The [contract pointer](../../education-contract.json)
+records the shared schema digest.

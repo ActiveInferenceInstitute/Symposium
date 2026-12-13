@@ -1,0 +1,238 @@
+{
+  "schema": "education-contract/v1",
+  "provenance": {
+    "repository": "ActiveInferenceInstitute/Symposium"
+  },
+  "units": [
+    {
+      "unit_id": "session-c96e37c40f2f6008",
+      "title": "An elementary form of agency at planetary-scale",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Propose an observable boundary for a planetary agent and describe evidence that would favor a simpler feedback model."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-980c7fe3b12846e9",
+      "title": "Opening Keynote and Panel",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Choose one panel question and identify two competing explanations that predict different observations."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-ac78a95c400be1eb",
+      "title": "Recent advances in empirical applications of active inference in computational psychiatry",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Distinguish parameter recovery on simulated choices from prediction on held-out human observations."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-980a444c33f7622d",
+      "title": "Root Frequency Theory: An Integrative Framework for the Continuity of Lived Experience",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Define one observable measure of continuity and explain which result would challenge the proposed frequency account."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-1c5899f2b33b194d",
+      "title": "Knowthyself — A code-free active inference workbench",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Sketch a small model with two hidden states and predict how increasing observation noise changes its posterior."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-b196df2921dc6a17",
+      "title": "Working Groups Session 1 ~ Opening & Charter",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Write a working-group question with an explicit unit of analysis, a proposed comparison and an observable outcome."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-921579c396db78dc",
+      "title": "Active Inference, Bayesian Causal Learning and Empowerment in RL.",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Compare information gained about a causal relationship with control over future outcomes in a two-action example."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-ac9b13c80a37f31e",
+      "title": "A Modular Perspective Layer for Active Inference Agents",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Specify what an agent observes when its viewpoint changes while the underlying environmental state stays fixed."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-f043ab2fc8467053",
+      "title": "CogNarr Story Graph: A Formal Semantics for Narrative as a Belief Model",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Represent a short story as two competing beliefs and identify the observation that would change their relative odds."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-80a7aee761af128e",
+      "title": "Explicating and Comparing Prediction Architectures of Theories of Consciousness and its Application to INTREPID",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Compare two predictive architectures by stating one shared prediction and one test that distinguishes them."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-e22945fbb0c505fc",
+      "title": "From Self-Evidencing to Global Governance: Active Inference and the Dynamics of Justice",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Separate a descriptive model of collective behavior from a normative judgment about how outcomes should be distributed."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-643951a3731bf120",
+      "title": "Reverse engineering generative models from zebrafish decision-making",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Construct two hidden-state explanations for the same observed choice sequence and propose a discriminating prediction."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-96a5e33ca3c2a5c2",
+      "title": "Learning Active Inference in 2026: Textbook Group Review",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Translate one textbook equation into a small numerical example and explain the meaning of each variable."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-c53d56a12950477a",
+      "title": "Active Inference and Design: Live Q&A",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Translate a design decision into an action, a predicted observation and an explicit preference over outcomes."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-a5374a2c8e3f94db",
+      "title": "“Evolution, Emergence, Prediction.”",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Compare a population-level pattern with an individual prediction and identify which observations each explanation requires."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-e29c9aff1d3dec95",
+      "title": "Build a curious rocket: a hands-on continuous-state AIF session with cpomdp",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Compare two continuous-state policies with similar preferred outcomes but different predicted uncertainty about hidden states."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-f937cae76e26866e",
+      "title": "An in-depth discussion on “World models in natural and artificial intelligence”",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Identify a latent variable in two world models and describe how to compare their predictions on the same observations."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-ce8d22b44223b8a3",
+      "title": "Working Groups Session 2 ~ Outcomes & Next Steps",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Compare a proposed working-group deliverable with its success criterion and specify the next reproducible check."
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "unit_id": "session-319fbfcbb775215e",
+      "title": "A New Politics: From Linear to Sorted Politics Through the Policy Map",
+      "source_path": "data/public/2026/program.json",
+      "objectives": [
+        {
+          "objective_id": "study-task",
+          "statement": "Show how changing a policy map’s sorting variable can alter the apparent proximity of two proposals."
+        }
+      ],
+      "prerequisites": []
+    }
+  ],
+  "prerequisite_edges": [],
+  "glossary": []
+}
