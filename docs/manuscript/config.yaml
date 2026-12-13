@@ -1,4 +1,9 @@
 paper:
+  frontmatter:
+    - front_steps.md
+  cover:
+    image: figures/cover.png
+    alt: "The review boundary connects approved session, presentation and consented participant fields with the public program. Private identifiers remain outside the export."
   title: "Evidence and Approval Boundaries in the Active Inference Symposium Program"
   subtitle: "A reproducible public projection from organizer data to the presenter program"
 
