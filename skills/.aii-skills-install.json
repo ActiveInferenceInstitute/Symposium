@@ -1,0 +1,11 @@
+{
+  "schema": "aii-skills-install/v1",
+  "skills": {
+    "aii-check-readiness": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "SKILL.md": "6fb07561cc4ace448ff7a4467a15c5550b2a0668686e39d239f60a94b597476e",
+      "references/checker-and-findings.md": "5165e138971c66a84ca784b730daf387169377a621486b62b518317ea7c9c063"
+    }
+  },
+  "target": "portable"
+}
