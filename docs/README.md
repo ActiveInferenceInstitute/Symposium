@@ -48,3 +48,10 @@ Historical verification: [2.2.0](releases/release_2_2_0.md), [2.2.1](releases/re
 - [Development](development/README.md)
 - [Releases](releases/README.md)
 - [Manuscript source and render](manuscript/README.md)
+
+## Which schedule did the organizers approve?
+
+Trace one public session through the [program projection](manuscript/01_projection.md)
+and identify the approved source in the [custody procedure](manuscript/02_custody.md).
+Check title, speaker and scheduled time against that snapshot. A later working schedule
+may contain changes awaiting approval.
