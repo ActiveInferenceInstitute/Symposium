@@ -1,5 +1,21 @@
 # Evidence and Approval Boundaries in the Active Inference Symposium Program
 
+## Reading the cover
+
+Before running Template stage 03, stage the page-two figure from the repository root. The cover itself resolves directly from the manuscript directory.
+
+```sh
+mkdir -p output/figures
+cp docs/manuscript/figures/steps.png docs/manuscript/figures/figure_registry.json output/figures/
+```
+
+[From an abstract to a program](front_steps.md) follows the title page. Rebuild its [source diagram](figures/steps.svg) with the same command using `steps` in place of `cover`.
+
+The review boundary connects approved session, presentation and consented participant fields with the public program. Private identifiers remain outside the export.
+
+The [editable drawing](figures/cover.svg) supplies the [print image](figures/cover.png). To rebuild it from this directory, run `rsvg-convert -w 2240 -o figures/cover.png figures/cover.svg`.
+
+
 This methods manuscript describes the organizer publication workflow. The released Presenter Program remains a separate publication with its own credits and DOI.
 
 
