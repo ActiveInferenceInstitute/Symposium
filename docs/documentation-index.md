@@ -89,6 +89,7 @@ Numbers a script can produce are generated, never hand-edited.
 - [References](manuscript/99_references.md)
 - [Manuscript guidance](manuscript/AGENTS.md)
 - [Evidence and Approval Boundaries in the Active Inference Symposium Program](manuscript/README.md)
+- [Graphical abstract](manuscript/front_steps.md)
 - [LaTeX preamble](manuscript/preamble.md)
 - [Reference](reference/README.md)
 - [Releases](releases/README.md)
