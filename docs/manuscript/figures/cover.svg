@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 950" width="1120" height="950" role="img" font-family="Helvetica, Arial, sans-serif"><title>Which information can be public?</title><desc>The review boundary connects approved session, presentation and consented participant fields with the public program. Private identifiers remain outside the export.</desc>
+<rect x="0" y="0" width="1120" height="950" fill="#141414" stroke="none" stroke-width="1"/>
+<rect x="54" y="57" width="13" height="13" fill="#ff675d" stroke="none" stroke-width="1"/>
+<text x="84.00" y="74.00" font-size="25" font-weight="700" text-anchor="start" fill="#ff675d">PROGRAM PUBLICATION</text>
+<text x="50.00" y="145.00" font-size="49" font-weight="700" text-anchor="start" fill="#ffffff">Which information can be public?</text>
+<path d="M54.00 185.00 L1066.00 185.00" stroke="#444444" fill="none" stroke-width="2" />
+<text x="66.00" y="265.00" font-size="32" font-weight="700" text-anchor="start" fill="#eeeeee">Source tables</text>
+<text x="448.00" y="265.00" font-size="32" font-weight="700" text-anchor="start" fill="#eeeeee">Review</text>
+<text x="802.00" y="265.00" font-size="32" font-weight="700" text-anchor="start" fill="#eeeeee">Public files</text>
+<text x="66.00" y="357.00" font-size="29" font-weight="400" text-anchor="start" fill="#eeeeee">Session</text>
+<path d="M321.00 348.00 L464.00 348.00" stroke="#444444" fill="none" stroke-width="3" />
+<rect x="469" y="335" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="509" y="335" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="549" y="335" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="589" y="335" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<path d="M637.00 348.00 L752.00 348.00" stroke="#c4c4c4" fill="none" stroke-width="3" />
+<path d="M742 340 L756 348 L742 356" stroke="#c4c4c4" fill="none" stroke-width="3" />
+<text x="802.00" y="357.00" font-size="29" font-weight="700" text-anchor="start" fill="#ffffff">Schedule</text>
+<text x="66.00" y="462.00" font-size="29" font-weight="400" text-anchor="start" fill="#eeeeee">Presentation</text>
+<path d="M321.00 453.00 L464.00 453.00" stroke="#444444" fill="none" stroke-width="3" />
+<rect x="469" y="440" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="509" y="440" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="549" y="440" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="589" y="440" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<path d="M637.00 453.00 L752.00 453.00" stroke="#c4c4c4" fill="none" stroke-width="3" />
+<path d="M742 445 L756 453 L742 461" stroke="#c4c4c4" fill="none" stroke-width="3" />
+<text x="802.00" y="462.00" font-size="29" font-weight="700" text-anchor="start" fill="#ffffff">Abstract</text>
+<text x="66.00" y="567.00" font-size="29" font-weight="400" text-anchor="start" fill="#eeeeee">Profile</text>
+<path d="M321.00 558.00 L464.00 558.00" stroke="#444444" fill="none" stroke-width="3" />
+<rect x="469" y="545" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="509" y="545" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<rect x="549" y="545" width="29" height="27" fill="#ff675d" stroke="none" stroke-width="1"/>
+<rect x="589" y="545" width="29" height="27" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<path d="M637.00 558.00 L752.00 558.00" stroke="#c4c4c4" fill="none" stroke-width="3" />
+<path d="M742 550 L756 558 L742 566" stroke="#c4c4c4" fill="none" stroke-width="3" />
+<text x="802.00" y="567.00" font-size="29" font-weight="700" text-anchor="start" fill="#ffffff">Public fields</text>
+<text x="66.00" y="672.00" font-size="29" font-weight="400" text-anchor="start" fill="#eeeeee">Contact details</text>
+<path d="M321.00 663.00 L464.00 663.00" stroke="#444444" fill="none" stroke-width="3" />
+<path d="M470 648 l30 30 m-30 0 l30 -30" stroke="#ff675d" fill="none" stroke-width="5" />
+<text x="536.00" y="672.00" font-size="29" font-weight="700" text-anchor="start" fill="#ff675d">Keep private</text>
+<path d="M54.00 767.00 L1066.00 767.00" stroke="#444444" fill="none" stroke-width="2" />
+<text x="54.00" y="830.00" font-size="32" font-weight="700" text-anchor="start" fill="#ffffff">A participant profile requires affirmative sharing consent.</text>
+<text x="54.00" y="886.00" font-size="26" font-weight="400" text-anchor="start" fill="#c4c4c4">The release manifest binds the exact bytes of the approved public files.</text>
+</svg>
