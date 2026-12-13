@@ -248,6 +248,10 @@ conformance baseline is described in [.github/GNN.md](.github/GNN.md).
 
 ## Public Symposium program
 
+For a study group, choose a session in the [portable study guide](specs/education/program-methods.json).
+Its prompts are independent learning exercises. The [facilitator notes](docs/guides/organizing_publication.md#using-the-session-study-guide)
+explain how to use them without attributing claims or learning outcomes to a presenter.
+
 The [Symposium Pages site](https://activeinferenceinstitute.github.io/Symposium/)
 presents approved abstracts, consenting participant profiles, available dossiers and
 abstract-book downloads, and explicitly scheduled sessions. The 2026 Symposium is
