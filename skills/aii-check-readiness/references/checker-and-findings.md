@@ -23,3 +23,7 @@ Where GitHub criteria are allowed and relevant, add `--github` to admit the auth
 | `unavailable` | The checker lacks a required measurement. Report the reason and whether it blocks gate certification. |
 
 The `--check` gate documents exit `0` for satisfied, waived or inapplicable blocking criteria, `1` for failure, `2` for usage or configuration error, and `3` for unavailable evaluation that blocks certification. Distinguish hosting availability from actual local command results. If the target's native local gates were requested, record their commands, exit outcomes and source revision separately from the readiness checker. [Criterion and gate reference](https://github.com/ActiveInferenceInstitute/.github/blob/4c20bcb63022cff16614cc6568ce71f4a2b8f4a6/docs/reference/checker.md)
+
+## When a check was skipped on the host
+
+Check the actual criterion and run transcript before treating an assertion in README as satisfied. For a Python test that skipped its Julia-backed case, the Python-only result and the unavailable Julia lane remain separate. Record the required Julia pin and the exact blocked command. A readiness report can still contain supported passes for other criteria.
