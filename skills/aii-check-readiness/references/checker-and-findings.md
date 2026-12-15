@@ -27,3 +27,7 @@ The `--check` gate documents exit `0` for satisfied, waived or inapplicable bloc
 ## When a check was skipped on the host
 
 Check the actual criterion and run transcript before treating an assertion in README as satisfied. For a Python test that skipped its Julia-backed case, the Python-only result and the unavailable Julia lane remain separate. Record the required Julia pin and the exact blocked command. A readiness report can still contain supported passes for other criteria.
+
+## Record a recheck that could confirm the fix
+
+Copy one finding's criterion ID, target tree revision, assessment scope and observed path into a proposed change record. For an absent tracked document, the recheck uses the same criterion and measures the new candidate tree. A document in an ignored or untracked path may still fail a tracked-path rule. Rerun the relevant measurement and preserve the before and after verdicts with their respective revisions.
