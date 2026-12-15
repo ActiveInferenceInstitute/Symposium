@@ -26,7 +26,7 @@ For a follow-up, keep the assessment profile, criteria revision, target commit, 
 
 ## First check
 
-Start with one public repository and a single criterion such as required source documentation. Report the criterion ID, tracked path, measurement and verdict. If a GitHub measurement cannot be made in local mode, mark it unavailable and report only the local gate separately.
+Select one tracked-documentation criterion and report its measured path and verdict with the target revision. Then inspect a criterion that requires a hosted result. When the run was local-only, mark that measurement unavailable and retain the actual gate exit. A reported waiver needs its own applicable criterion, scope, and validity before it can change the verdict.
 
 ## Choose a reference
 
