@@ -3,8 +3,8 @@
   "skills": {
     "aii-check-readiness": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "6fb07561cc4ace448ff7a4467a15c5550b2a0668686e39d239f60a94b597476e",
-      "references/checker-and-findings.md": "9f1789e89611c1e073473bb26030b5978d187a3ec451dfedbd104de18ee32fe2"
+      "SKILL.md": "a79eda61d3acf765be0e30226f21e9b0bd9c0610d5e4985947098fd28d0b4640",
+      "references/checker-and-findings.md": "0a6975157194298f6a621e2157f643e43ea16bd8bf601e99fd89fffaaebbfeb2"
     }
   },
   "target": "portable"
