@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "repository": "ActiveInferenceInstitute/Symposium",
+  "tag": "v2026.12.16",
+  "mode": "snapshot",
+  "anchors": [
+    "README.md",
+    "pyproject.toml",
+    "CITATION.cff",
+    "docs/releases/release_3_4_1.md",
+    "gate.sh",
+    ".github/workflows/pages.yml"
+  ],
+  "rationale": "The 3.4.1 symposium edition links its event assets and DOI to the published software provenance."
+}
