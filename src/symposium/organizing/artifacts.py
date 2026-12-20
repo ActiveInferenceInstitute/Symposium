@@ -337,11 +337,6 @@ def render_abstract_book(
         raise ArtifactError("Render timeout must be positive")
     template_root = template_root.resolve()
     workspace = workspace.resolve()
-    vault = next((p for p in Path(__file__).resolve().parents if p.is_mount()), None)
-    if vault is None or vault == Path(vault.anchor):
-        raise ArtifactError("Repository must be on the mounted GitVault volume")
-    if not template_root.is_relative_to(vault) or not workspace.is_relative_to(vault):
-        raise ArtifactError("Template and render workspace must be on the repository volume")
     if workspace.is_relative_to(template_root):
         raise ArtifactError("Render workspace must be outside the template repository")
     python = template_root / ".venv" / "bin" / "python"
@@ -356,11 +351,11 @@ def render_abstract_book(
         launcher,
         r"""from pathlib import Path
 import sys
-vault = Path(sys.argv[3]).resolve()
+environment = Path(sys.argv[3]).resolve()
 if sys.version_info[:2] != (3, 14):
     raise RuntimeError("Template interpreter must be Python 3.14")
-if not all(Path(p).resolve().is_relative_to(vault) for p in (sys.prefix, sys.base_prefix)):
-    raise RuntimeError("Template interpreter prefixes must be on GitVault")
+if Path(sys.prefix).resolve() != environment:
+    raise RuntimeError("Template must use its own virtual environment")
 # The template's general prose remapper verbalizes a literal tilde as "about"
 # and changes the middle-dot glyph. Submitted abstracts must retain their text.
 # Apply this narrow process-local compatibility policy; never modify Template.
@@ -403,7 +398,7 @@ raise SystemExit(execute_render_pipeline(sys.argv[1], repo_root=Path(sys.argv[2]
         path.mkdir()
         env[key] = str(path)
     env["UV_LINK_MODE"] = "copy"
-    command = [str(python), str(launcher), project.name, str(workspace), str(vault)]
+    command = [str(python), str(launcher), project.name, str(workspace), str(python.parent.parent)]
     if prepared is not None:
         command.append(str(project / "frontmatter.tex"))
     _write(project / "render_command.json", json.dumps(command, indent=2) + "\n")

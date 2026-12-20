@@ -263,14 +263,12 @@ def test_transport_real_subprocess_synthetic_adapter(tmp_path):
     (package / "_superhuman.py").write_text(
         'import os\nasync def call_tool(token,name,args):\n    print(token)\n    if args.get("fail"): raise ValueError(token)\n    return {"name":name,"arguments":args}\n'
     )
-    binary = root / ".venv/bin/python"
-    binary.parent.mkdir(parents=True)
-    binary.symlink_to(sys.executable)
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", root / ".venv"], check=True)
     script = 'from pathlib import Path\nfrom symposium.organizing.bridge import InstituteOSTransport\nimport sys\ntry:\n print(InstituteOSTransport(Path(sys.argv[1])).invoke("content_read", {"fail":sys.argv[2]=="fail"}))\nexcept Exception as exc:\n print(str(exc))\n sys.exit(1)\n'
     env = os.environ.copy()
+    env.update(TMPDIR=str(root.parent), UV_CACHE_DIR=str(root.parent))
     env["SUPERHUMAN_DOCS_MCP_TOKEN"] = "synthetic-secret-never-echo"
     env["PYTHONPATH"] = str(Path.cwd() / "src")
-    on_vault = any(parent.name == "GitVault" and parent.is_mount() for parent in root.parents)
     for mode, expected in (("ok", 0), ("fail", 1)):
         run = subprocess.run(
             [sys.executable, "-B", "-c", script, str(root), mode],
@@ -279,13 +277,7 @@ def test_transport_real_subprocess_synthetic_adapter(tmp_path):
             env=env,
             check=False,
         )
-        # The real external-storage guard precedes SDK authentication. On
-        # hosted runners it must reject both operations without leaking secrets.
-        if not on_vault:
-            assert run.returncode == 1
-            assert "root or external interpreter is unavailable" in run.stdout
-        else:
-            assert run.returncode == expected, run.stdout + run.stderr
+        assert run.returncode == expected, run.stdout + run.stderr
         assert "synthetic-secret-never-echo" not in run.stdout + run.stderr
     env.pop("SUPERHUMAN_DOCS_MCP_TOKEN")
     run = subprocess.run(
@@ -296,9 +288,7 @@ def test_transport_real_subprocess_synthetic_adapter(tmp_path):
         check=False,
     )
     assert run.returncode == 1
-    assert (
-        "is required" if on_vault else "root or external interpreter is unavailable"
-    ) in run.stdout
+    assert "is required" in run.stdout
 
 
 class BrokenPage(FilePage):
