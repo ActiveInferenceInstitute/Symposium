@@ -92,6 +92,7 @@ class InstituteOSTransport:
                 raise PublicationError(
                     "Transport requires external temporary and cache directories"
                 )
+            env[key] = str(path)
         script = """import asyncio,json,os,sys,contextlib
 from pathlib import Path
 if Path(sys.prefix).resolve() != Path(os.environ["BRIDGE_ENV"]):
