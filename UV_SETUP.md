@@ -19,10 +19,8 @@ reviewed lockfile change. `uv run --no-sync` uses the already synchronized envir
 If another environment is active, unset `VIRTUAL_ENV` before selecting the project
 one. Do not delete an environment that another worker may be using.
 
-In GitVault-managed work, verify the volume mount before writing. Use the repository
-lease wrapper and externally bound `UV_PROJECT_ENVIRONMENT`, `UV_PYTHON`, `TMPDIR`,
-`UV_CACHE_DIR`, and `UV_LINK_MODE=copy` as required by local instructions. Both Python
-prefixes must resolve on GitVault. A symlinked `.venv` alone is insufficient evidence.
+Keep temporary files and caches outside the checkout. Use `UV_PROJECT_ENVIRONMENT`
+for an external environment and set `UV_PYTHON` to select its interpreter.
 
 For the interactive research menu: `uv run --no-sync python run.py --year 2026`.
 Some menu actions invoke paid providers. Setup, CLI help and public-tree checks do

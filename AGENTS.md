@@ -121,7 +121,7 @@ conventions to follow when changing Symposium.
 
 ## Verification and completion
 
-Use the declared uv toolchain and external GitVault runtime/cache/temp bindings in
+Use the declared uv toolchain and isolated runtime, cache and temporary directories in
 this workspace. Reproduce a defect with an input that fails before fixing it. Retain
 actual command statuses and failures. For website changes, exercise the real rendered
 page, keyboard, narrow/light/dark/no-JavaScript behavior and downloads. For native
