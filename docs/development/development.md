@@ -115,8 +115,7 @@ existing test file; run `./gate.sh test` before claiming repository-wide health.
 Record exact commands, exit statuses and output artifacts. Keep initial failures
 beside corrected results. Avoid swallowing errors in pipelines. Review the actual
 changed files and keep private source snapshots, tokens, receipts and raw answers
-outside public artifacts. GitVault work requires the local lease and external
-runtime/cache/temp bindings.
+outside public artifacts. Keep caches and temporary files outside the checkout.
 
 ## Interfaces and release boundaries
 

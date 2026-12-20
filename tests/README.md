@@ -59,7 +59,6 @@ cross-platform CI; macOS checks require separate evidence, and Windows is not
 established by this matrix. Recorded arm wall times are generated in
 [gate measurements](../docs/_generated/gate-measurements.md).
 
-For GitVault work, keep runtimes, environments, temporary files, caches and retained
-artifacts on the mounted volume and use the local lease policy. Follow
+Keep temporary files, caches and retained artifacts outside the checkout. Follow
 [development](../docs/development/development.md) and [methods](../docs/architecture/methods.md) for command,
 privacy, rendering and interpretation boundaries.
