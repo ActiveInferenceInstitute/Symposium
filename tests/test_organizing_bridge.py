@@ -261,12 +261,13 @@ def test_transport_real_subprocess_synthetic_adapter(tmp_path):
     package.mkdir(parents=True)
     (package / "__init__.py").write_text("")
     (package / "_superhuman.py").write_text(
-        'import os\nasync def call_tool(token,name,args):\n    print(token)\n    if args.get("fail"): raise ValueError(token)\n    return {"name":name,"arguments":args}\n'
+        'import os\nasync def call_tool(token,name,args):\n    print(token)\n    for key in ("TMPDIR", "UV_CACHE_DIR"):\n        if os.environ[key] != os.environ["EXPECTED_SCRATCH"]: raise ValueError(key)\n    if args.get("fail"): raise ValueError(token)\n    return {"name":name,"arguments":args}\n'
     )
     subprocess.run([sys.executable, "-m", "venv", "--without-pip", root / ".venv"], check=True)
     script = 'from pathlib import Path\nfrom symposium.organizing.bridge import InstituteOSTransport\nimport sys\ntry:\n print(InstituteOSTransport(Path(sys.argv[1])).invoke("content_read", {"fail":sys.argv[2]=="fail"}))\nexcept Exception as exc:\n print(str(exc))\n sys.exit(1)\n'
     env = os.environ.copy()
-    env.update(TMPDIR=str(root.parent), UV_CACHE_DIR=str(root.parent))
+    scratch = os.path.relpath(root.parent)
+    env.update(TMPDIR=scratch, UV_CACHE_DIR=scratch, EXPECTED_SCRATCH=str(root.parent.resolve()))
     env["SUPERHUMAN_DOCS_MCP_TOKEN"] = "synthetic-secret-never-echo"
     env["PYTHONPATH"] = str(Path.cwd() / "src")
     for mode, expected in (("ok", 0), ("fail", 1)):
