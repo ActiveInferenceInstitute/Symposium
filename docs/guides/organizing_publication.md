@@ -106,9 +106,8 @@ only explicit sessions. These deterministic outputs require no LLM provider.
 `artifacts.stage_abstract_book` stages a separate manuscript project.
 `artifacts.render_abstract_book(bundle, workspace, template_root)` invokes the
 existing Template repository's native rendering pipeline with its own Python 3.14
-environment. Template and the fresh render workspace must be on GitVault; the
-workspace must be outside Template. Both interpreter prefixes must resolve on the
-external volume. Rendering records stdout/stderr and preserves intermediate evidence.
+environment. Use a fresh render workspace outside Template. The launcher verifies
+that the active interpreter belongs to Template’s `.venv` directory. Rendering records stdout/stderr and preserves intermediate evidence.
 The native DOCX/PDF outputs require their own visual inspection; text equivalence
 alone does not establish layout quality. A draft book is labeled as a draft.
 

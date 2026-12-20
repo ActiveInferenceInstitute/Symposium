@@ -26,8 +26,7 @@ after synchronization when commands must not change dependencies.
 
 The edition initializer's no-overwrite filesystem operations support macOS and
 Linux. Do not infer Windows support for that workflow from Python compatibility.
-For this GitVault-managed workspace, keep interpreters, environments, temporary
-files and caches on the mounted external volume and follow the local lease policy.
+Keep temporary files and caches outside the checkout.
 Verify both `sys.prefix` and `sys.base_prefix` before running source workflows.
 
 ## Optional provider configuration
