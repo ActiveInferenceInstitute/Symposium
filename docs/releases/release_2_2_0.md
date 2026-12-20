@@ -25,7 +25,7 @@ repository or their original local evidence locations.
 ## Executed checks
 
 Local runtime: Python 3.12.15 on macOS, with the interpreter, virtual environments,
-cache, temporary files, builds, and installation environments on GitVault.
+cache, temporary files, builds, and installation environments on external storage.
 
 | Check | Observed outcome |
 |---|---|

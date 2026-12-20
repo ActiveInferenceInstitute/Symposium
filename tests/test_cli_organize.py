@@ -382,10 +382,9 @@ async def call_tool(token, name, args):
         return {"success": True}
     raise ValueError("Unsupported synthetic tool")
 """)
-    binary = root / ".venv/bin/python"
-    binary.parent.mkdir(parents=True)
-    binary.symlink_to(sys.executable)
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", root / ".venv"], check=True)
     env = os.environ.copy()
+    env.update(TMPDIR=str(root.parent), UV_CACHE_DIR=str(root.parent))
     env["SUPERHUMAN_DOCS_MCP_TOKEN"] = "synthetic-cli-secret"
     env["PYTHONPATH"] = str(Path.cwd() / "src")
     prefix = [sys.executable, "-B", "-c", "from symposium.cli import main; main()", "organize"]
@@ -407,15 +406,7 @@ async def call_tool(token, name, args):
         text=True,
         check=False,
     )
-    # Hosted CI has no mounted GitVault. It must prove the real CLI refuses
-    # that unsupported runtime; full pull/apply is exercised on the SSD host.
-    if not any(parent.name == "GitVault" and parent.is_mount() for parent in root.parents):
-        assert pull.returncode == 1
-        assert "InstituteOS root or external interpreter is unavailable" in pull.stderr
-        assert "synthetic-cli-secret" not in pull.stdout + pull.stderr
-        assert not (private / "pulled").exists()
-        assert (root / "page.md").read_text() == "Baseline"
-        return
+    assert "synthetic-cli-secret" not in pull.stdout + pull.stderr
     assert pull.returncode == 0, pull.stdout + pull.stderr
     snapshots = list((private / "pulled").glob("snapshot-*.json"))
     assert len(snapshots) == 1
