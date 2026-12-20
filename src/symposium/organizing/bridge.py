@@ -71,11 +71,9 @@ class InstituteOSTransport:
         payload = canonical_bytes({"name": name, "arguments": arguments})
         if len(payload) > MAX_BYTES:
             raise PublicationError("Transport request exceeds the size limit")
-        volume = next((p for p in self.root.parents if p.name == "GitVault" and p.is_mount()), None)
         interpreter = self.root / ".venv/bin/python"
         if (
-            volume is None
-            or not interpreter.is_file()
+            not interpreter.is_file()
             or not (self.root / "src/instituteos/_superhuman.py").is_file()
         ):
             raise PublicationError("InstituteOS root or external interpreter is unavailable")
@@ -86,17 +84,18 @@ class InstituteOSTransport:
         env.update(
             PYTHONDONTWRITEBYTECODE="1",
             PYTHONPATH=str(self.root / "src"),
-            BRIDGE_VOLUME=str(volume),
+            BRIDGE_ENV=str(interpreter.parent.parent.resolve()),
         )
         for key in ("TMPDIR", "UV_CACHE_DIR"):
-            if not env.get(key) or not Path(env[key]).resolve().is_relative_to(volume):
+            path = Path(env.get(key, "")).resolve()
+            if not env.get(key) or not path.is_dir() or path.is_relative_to(self.root):
                 raise PublicationError(
                     "Transport requires external temporary and cache directories"
                 )
+            env[key] = str(path)
         script = """import asyncio,json,os,sys,contextlib
 from pathlib import Path
-volume=Path(os.environ["BRIDGE_VOLUME"])
-if not all(Path(p).resolve().is_relative_to(volume) for p in (sys.prefix,sys.base_prefix)):
+if Path(sys.prefix).resolve() != Path(os.environ["BRIDGE_ENV"]):
     sys.exit(20)
 try:
     request=json.loads(sys.stdin.buffer.read(16777217))
