@@ -27,7 +27,7 @@ Based on the search results provided, here is what I can verify about Ramzi Abuj
 Ramzi Abujamra earned a Ph.D. in Health Informatics from the University of Minnesota in 2015[3].
 
 **Current Professional Role**
-He serves as a Senior Analyst (also described as Senior Clinical & Population Health Analyst) at Highmark Health[2][6], with contact information rabujamra1@gmail.com[2].
+He serves as a Senior Analyst (also described as Senior Clinical & Population Health Analyst) at Highmark Health[2][6], with contact information [email redacted][2].
 
 **Professional Credentials**
 He holds the ASA (Associate of the Society of Actuaries) credential[6].

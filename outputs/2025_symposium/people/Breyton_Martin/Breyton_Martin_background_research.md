@@ -17,7 +17,7 @@ Based on comprehensive web searches, here is what is currently known about Marti
 
 Martin Breyton holds the position of **Assistant hospitalo-universitaire (Assistant Hospital-University)** in the Service de Pharmacologie Clinique et Pharmacosurveillance at Hôpital Sainte-Marguerite in Marseille, France[1][2]. He is affiliated with Aix-Marseille Université, APHM (Assistance Publique – Hôpitaux de Marseille), INSERM, and the Institut Neurosciences Systèmes (INS, UMR 1106)[1][3][4].
 
-His verified institutional email is martin.breyton@univ-amu.fr[5].
+His verified institutional email is [email redacted][5].
 
 ## Research Focus and Expertise
 

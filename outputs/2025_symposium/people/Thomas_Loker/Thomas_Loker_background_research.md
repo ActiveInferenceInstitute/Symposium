@@ -117,7 +117,7 @@ Below is the comprehensive research profile on **Thomas Loker**, participant in 
 
 - **Social Media:**
   - No verified LinkedIn or Twitter profiles publicly linked.
-  - Contactable via email: thomas@loker.com.
+  - Contactable via email: [email redacted].
 
 ---
 
@@ -130,7 +130,7 @@ Below is the comprehensive research profile on **Thomas Loker**, participant in 
 | ORCID Profile               | https://orcid.org/0009-0001-2695-0691                                                                    |
 | ResearchGate Profile        | Limited presence, no direct link found publicly                                                          |
 | Org Chart Profile           | https://theorg.com/org/individual-centricity-corporation/org-chart/tom-loker                              |
-| Email Contact               | thomas@loker.com                                                                                          |
+| Email Contact               | [email redacted]                                                                                          |
 | Editorial Work              | https://twlnews.com/ (economic/editorial articles)                                                       |
 | Medium Essays               | Medium profile not publicly linked but known for essays on active inference and identity                   |
 
