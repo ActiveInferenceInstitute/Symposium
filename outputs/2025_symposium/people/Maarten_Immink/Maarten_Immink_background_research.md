@@ -52,8 +52,8 @@ This work aligns with the broader movement toward understanding motor control th
 
 ## Contact Information
 
-**Email**: [contact removed][6]  
-**Phone**: [contact removed][6]  
+**Email**: [email redacted][6]  
+**Phone**: [phone redacted][6]  
 **Institution**: College of Nursing and Health Sciences, Flinders University, Sturt Rd, Bedford Park, South Australia 5042[6]
 
 ## Research Positioning for Active Inference

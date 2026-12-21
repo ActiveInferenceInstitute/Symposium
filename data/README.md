@@ -23,7 +23,8 @@ carries the same six book-package files. The earlier 3.2.0 edition remains at
 `inputs/aif_2024/` contains historical presenter exports and registrations.
 `inputs/aif_2025/` contains historical participant registrations.
 `inputs/aif_2026/` is the empty current-edition workspace, based on the 2025 survey
-schema. Historical inputs are retained unchanged.
+schema. Historical inputs are retained unchanged except that participants' contact
+details have been removed; the email columns remain, with blank cells.
 
 ```bash
 uv run symposium edition init --year 2026
@@ -43,4 +44,6 @@ Other directories contain proposal catechisms, system prompts, templates, and
 user-provided domain context. Keep API credentials in the ignored `.env` file and
 organizer configuration in the ignored `config.json`. Reports go to
 `outputs/<year>_symposium/`, which is ignored by Git. Review registration data before
-committing anything to this public repository.
+committing anything to this public repository. Leave the email column blank in any
+participant CSV here: `tests/test_participant_contact_privacy.py` fails if one holds an
+email address, and reports only its location.
