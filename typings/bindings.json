@@ -3,7 +3,7 @@
     "mypy": "2.4.1",
     "adjustText": "1.4.0",
     "wordcloud": "1.9.6",
-    "scikit-learn": "1.9.1",
+    "scikit-learn": "1.10.0",
     "scikit-learn-stubs": "0.0.3",
     "scipy": "1.18.1",
     "scipy-stubs": "1.18.1.1",
