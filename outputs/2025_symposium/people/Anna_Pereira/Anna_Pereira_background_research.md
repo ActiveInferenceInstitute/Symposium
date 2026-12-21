@@ -25,7 +25,7 @@ The search results reveal **multiple individuals named Anna/Ana Pereira**, makin
 
 **Anna Pereira (Active Inference Focus)**
 
-Anna Pereira is a research scientist and author whose work bridges human-centered design, perceptual science, and embodied cognition[2]. She holds a PhD and MS[4] and serves as a Research Fellow with the Active Inference Institute, where she leads work on "Active Inference for the Humanities" (AIH)[3]. Her professional contact is [contact removed][4], and she operates through actincycle.com[4].
+Anna Pereira is a research scientist and author whose work bridges human-centered design, perceptual science, and embodied cognition[2]. She holds a PhD and MS[4] and serves as a Research Fellow with the Active Inference Institute, where she leads work on "Active Inference for the Humanities" (AIH)[3]. Her professional contact is [email redacted][4], and she operates through actincycle.com[4].
 
 In a recent symposium update, Pereira discussed ongoing efforts to accelerate and disseminate active inference methodologies within humanities contexts, noting collaborative opportunities and mutualistic affordances within the larger Active Inference Institute structure[3].
 

@@ -24,7 +24,7 @@ Below is a comprehensive, well-sourced research profile for **Wanjun Lin**, an A
 
 - **Academic Positions:**
   - **Postdoctoral Research Fellow, Aarhus University (Department of Clinical Medicine - Center of Functionally Integrative Neuroscience), Dec 2024–present**  
-    [Institutional profile](https://www.au.dk/en/show/person/[contact removed])  
+    [Institutional profile](https://www.au.dk/en/show/person/email-redacted)  
     [Pure profile](https://pure.au.dk/portal/en/persons/2e118862-4072-4190-8de5-c0e055cf9d9c)  
   - **Postdoctoral Research Fellow, University College London (2022–2024)**  
   - **Research Assistant, University College London (2020–2022)**  
@@ -35,7 +35,7 @@ Below is a comprehensive, well-sourced research profile for **Wanjun Lin**, an A
   - Computational psychiatry  
   - Decision-making and mood-related traits  
   - Dopaminergic mechanisms of risky behavior  
-  [AU profile](https://www.au.dk/en/show/person/[contact removed])  
+  [AU profile](https://www.au.dk/en/show/person/email-redacted)  
   [CV PDF](https://cvupload.au.dk/uploads/AU784067/cv_wanjunlin.pdf)
 
 - **Notable Awards and Grants:**
@@ -46,7 +46,7 @@ Below is a comprehensive, well-sourced research profile for **Wanjun Lin**, an A
 - **Academic Profile Pages:**
   - ORCID: [0009-0003-3051-1696](https://orcid.org/0009-0003-3051-1696)  
   - Aarhus University Pure profile: [link](https://pure.au.dk/portal/en/persons/2e118862-4072-4190-8de5-c0e055cf9d9c)  
-  - Institutional page: [AU profile](https://www.au.dk/en/show/person/[contact removed])  
+  - Institutional page: [AU profile](https://www.au.dk/en/show/person/email-redacted)  
 
 ---
 
@@ -156,7 +156,7 @@ Below is a comprehensive, well-sourced research profile for **Wanjun Lin**, an A
 | Resource          | Link                                                                                 |
 |-------------------|--------------------------------------------------------------------------------------|
 | ORCID Profile     | [ORCID 0009-0003-3051-1696](https://orcid.org/0009-0003-3051-1696)                   |
-| Aarhus University | [AU Profile](https://www.au.dk/en/show/person/[contact removed])                 |
+| Aarhus University | [AU Profile](https://www.au.dk/en/show/person/email-redacted)                 |
 | Pure Profile      | [Pure AU](https://pure.au.dk/portal/en/persons/2e118862-4072-4190-8de5-c0e055cf9d9c) |
 | CV PDF            | [CV 2022-2024](https://cvupload.au.dk/uploads/AU784067/cv_wanjunlin.pdf)              |
 | Publication (PNAS) | [PNAS 2025 article](https://www.pnas.org/doi/pdf/10.1073/pnas.2500815122)             |
@@ -191,7 +191,7 @@ Below is a comprehensive, well-sourced research profile for **Wanjun Lin**, an A
 # References
 
 1. [Wanjun Lin CV PDF, Aarhus University, 2022](https://cvupload.au.dk/uploads/AU784067/cv_wanjunlin.pdf)  
-2. [Aarhus University Profile – Wanjun Lin](https://www.au.dk/en/show/person/[contact removed])  
+2. [Aarhus University Profile – Wanjun Lin](https://www.au.dk/en/show/person/email-redacted)  
 3. [Lundbeck Foundation Grant Announcement](https://www.lundbeckfonden.com/en/dopaminergic-basis-of-risky-behaviour-in-the-human-brain)  
 4. [Aarhus University Pure Profile](https://pure.au.dk/portal/en/persons/2e118862-4072-4190-8de5-c0e055cf9d9c)  
 5. [Health AU News on Lundbeck Grants](https://health.au.dk/en/display/artikel/six-early-career-researchers-from-health-receive-grants-from-the-lundbeck-foundation)  

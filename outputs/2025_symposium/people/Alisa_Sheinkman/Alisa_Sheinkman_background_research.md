@@ -39,7 +39,7 @@ Her primary PhD advisor was Sara Wade at the University of Edinburgh[1]. She has
 
 ## Online Presence
 
-Sheinkman maintains a personal research website and is affiliated with the Maxwell Institute at the University of Edinburgh[1][5]. She has an institutional email ([contact removed]) and maintains profiles on academic platforms[1].
+Sheinkman maintains a personal research website and is affiliated with the Maxwell Institute at the University of Edinburgh[1][5]. She has an institutional email ([email redacted]) and maintains profiles on academic platforms[1].
 
 ## Limitations
 
