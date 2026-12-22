@@ -204,18 +204,32 @@ source data, rendered books, or prior review evidence to refresh the current edi
 
 ## GitHub Pages deployment
 
-`.github/workflows/pages.yml` runs on relevant `main` pushes or a manual main-branch
-dispatch. Its build job installs the locked public package, verifies the entire
-approved public tree, builds `_site`, and uploads that directory alone. A dependent
-job deploys through the `github-pages` environment with Pages/OIDC permissions.
-There are no organizer secrets and no live private-source reads in CI. Configure
-repository Pages to use GitHub Actions and restrict the deployment environment to
-`main`; GitHub documents the required [custom-workflow actions and permissions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+On relevant pushes to `main`, [the Pages workflow](../../.github/workflows/pages.yml)
+installs the locked Python 3.12 environment with the `dev` extra, runs
+`./gate.sh site` against the approved snapshot, and stops after building `_site`.
+The gate imports pytest and Ruff even for a site build. A push neither uploads
+the artifact nor starts the deployment job.
 
-A workflow file is deployment configuration, not proof that a deployment succeeded.
-Verify its run result, the deployed `/Symposium/` URL, source-attribution content,
-search/reset, keyboard disclosure controls, mobile layout, and available downloads
-against the current approved manifest after release.
+Previously, a successful push build could proceed directly to publication. The
+[December 21, 2026 build](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/50788136715)
+installed only runtime dependencies and stopped before upload. Older workflow
+revisions can still contain the automatic path. Review the revision before any
+rerun. The legacy `gh-pages` publisher described below operates separately.
+
+For an Actions publication, confirm owner approval of that route and the reviewed
+site for the exact `main` commit. Verify that Pages uses GitHub Actions and the
+[protected `github-pages` environment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+restricts deployment to `main`. Changing the legacy source or environment rules
+requires separate approval. Keep organizer secrets and private-source reads out of CI.
+
+Dispatch the workflow on `main` with the full reviewed commit SHA in `approved_sha`.
+Only a matching dispatch can upload `_site` after verification and proceed to the
+dependent deployment job. A changed revision requires fresh review. The SHA
+binds the request to a revision. It cannot establish consent or organizer approval.
+
+After an authorized publication, verify the run and the deployed `/Symposium/`
+bytes against the approved build. Check attribution, search and reset, keyboard
+controls, mobile layout, light and dark modes, no-JavaScript content and downloads.
 
 ### Branch publishing when Actions is unavailable
 
