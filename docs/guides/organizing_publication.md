@@ -222,10 +222,29 @@ site for the exact `main` commit. Verify that Pages uses GitHub Actions and the
 restricts deployment to `main`. Changing the legacy source or environment rules
 requires separate approval. Keep organizer secrets and private-source reads out of CI.
 
-Dispatch the workflow on `main` with the full reviewed commit SHA in `approved_sha`.
-Only a matching dispatch can upload `_site` after verification and proceed to the
-dependent deployment job. A changed revision requires fresh review. The SHA
-binds the request to a revision. It cannot establish consent or organizer approval.
+Leave the Actions [repository variable](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#creating-configuration-variables-for-a-repository)
+`SYMPOSIUM_PAGES_APPROVED_RUN` unset. Reserve this name across scopes. A matching
+organization variable could supply a value when the repository variable is absent.
+The build does not use the deployment environment's variables. This value is public
+configuration. Never put credentials in it.
+
+For each separately authorized Actions publication, follow these steps.
+
+1. Confirm organizer consent and the exact lowercase `main` SHA. Check the
+   [run history for this workflow](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow)
+   across all events, including pending runs. In a quiet window, the approving
+   operator sets the variable before dispatch to `<full-lowercase-sha>:<next-run-number>`.
+   Use one more than the latest `pages.yml` run number. Stop if uncertain.
+2. Dispatch on `main` with that SHA as `approved_sha`. Check the assigned number,
+   SHA and first attempt. A push can consume the number. A concurrent matching
+   dispatch could use it. Never retarget a queued run or retry a prior attempt.
+3. Clear the variable after the run finishes or immediately if abandoned.
+   Cancel any unintended run and check its outcome. Clearing the variable cannot
+   be relied on to stop an active run. Review afresh for each new run.
+
+Repository writers may both dispatch and set variables. Require a separate
+owner decision. To enforce two people, require independent review before upload
+and disable self-review and bypass. A deployment-only review happens too late.
 
 After an authorized publication, verify the run and the deployed `/Symposium/`
 bytes against the approved build. Check attribution, search and reset, keyboard
