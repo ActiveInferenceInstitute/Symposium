@@ -2,6 +2,12 @@
 
 All notable changes to the Symposium package.
 
+## Repository history — 2026-12-22
+
+- Rewrote the repository history to remove participant contact details from old
+  versions. Commit IDs on `main` and all version tags changed; released files did not.
+  Clone again instead of updating an older copy.
+
 ## [3.4.1] — 2026-12-04
 
 - Corrected the abstract of ‘Congruent Interaction Geometry’ at the presenter’s request.

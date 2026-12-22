@@ -56,8 +56,11 @@ unauthenticated downloads from each release host.
 All eight local gate arms passed on the reviewed source tree. The full suite passed
 920 tests with nine skipped and 90.54% coverage. The program and documentation
 gates passed again on the integrated release and tag source
-`8b70c87833b254e7fbab8fbdd029952c7f90ca6d`. GitHub Actions jobs reported a billing
+`7f0a2b2277d1828af345496cb44f6bc308b77c22`. GitHub Actions jobs reported a billing
 lock before starting. The
 [Pages site](https://activeinferenceinstitute.github.io/Symposium/) deployed from `gh-pages`
 commit `2edee0a8e370280367a855724fa46df1f384f657`. All 234 publicly
 served site files and the landing URL matched the reviewed build byte for byte.
+
+On 22 December 2026 the repository history was rewritten, so the release and tag
+source above is quoted by its new commit ID.

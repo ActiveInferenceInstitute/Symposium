@@ -17,14 +17,17 @@ not identify a released software archive.
 ## Remote release verification
 
 The GitHub release was published at `2026-11-05T20:31:10+00:00`.
-The immutable version tag resolves to [the reviewed release source](https://github.com/ActiveInferenceInstitute/Symposium/commit/f2dbc37a40f5039b07622d2838befdfd8e4970fb).
+The version tag resolves to [the reviewed release source](https://github.com/ActiveInferenceInstitute/Symposium/commit/52bbcfa2a65dcfef43658233afa9f8a446f64fcb).
+On 22 December 2026 the repository history was rewritten, so commit IDs changed.
+The IDs here are the new ones; the runs listed on GitHub show the earlier IDs.
+
 These completed runs and hosted byte checks were verified separately from Zenodo:
 
 | Check | Completed run | Source SHA |
 | --- | --- | --- |
-| Tag Tests | [42103295963](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/42103295963) | `f2dbc37a40f5039b07622d2838befdfd8e4970fb` |
-| Main Tests | [42103903334](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/42103903334) | `f2dbc37a40f5039b07622d2838befdfd8e4970fb` |
-| Pages deployment | [42103902740](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/42103902740) | `f2dbc37a40f5039b07622d2838befdfd8e4970fb` |
+| Tag Tests | [42103295963](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/42103295963) | `52bbcfa2a65dcfef43658233afa9f8a446f64fcb` |
+| Main Tests | [42103903334](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/42103903334) | `52bbcfa2a65dcfef43658233afa9f8a446f64fcb` |
+| Pages deployment | [42103902740](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/42103902740) | `52bbcfa2a65dcfef43658233afa9f8a446f64fcb` |
 
 All six versioned GitHub release files were downloaded without credentials and matched
 the frozen package by full byte count and SHA-256. The public Pages index linked both
