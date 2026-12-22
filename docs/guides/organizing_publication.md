@@ -204,18 +204,51 @@ source data, rendered books, or prior review evidence to refresh the current edi
 
 ## GitHub Pages deployment
 
-`.github/workflows/pages.yml` runs on relevant `main` pushes or a manual main-branch
-dispatch. Its build job installs the locked public package, verifies the entire
-approved public tree, builds `_site`, and uploads that directory alone. A dependent
-job deploys through the `github-pages` environment with Pages/OIDC permissions.
-There are no organizer secrets and no live private-source reads in CI. Configure
-repository Pages to use GitHub Actions and restrict the deployment environment to
-`main`; GitHub documents the required [custom-workflow actions and permissions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+On relevant pushes to `main`, [the Pages workflow](../../.github/workflows/pages.yml)
+installs the locked Python 3.12 environment with the `dev` extra, runs
+`./gate.sh site` against the approved snapshot, and stops after building `_site`.
+The gate imports pytest and Ruff even for a site build. A push neither uploads
+the artifact nor starts the deployment job.
 
-A workflow file is deployment configuration, not proof that a deployment succeeded.
-Verify its run result, the deployed `/Symposium/` URL, source-attribution content,
-search/reset, keyboard disclosure controls, mobile layout, and available downloads
-against the current approved manifest after release.
+Previously, a successful push build could proceed directly to publication. The
+[December 21, 2026 build](https://github.com/ActiveInferenceInstitute/Symposium/actions/runs/50788136715)
+installed only runtime dependencies and stopped before upload. Older workflow
+revisions can still contain the automatic path. Review the revision before any
+rerun. The legacy `gh-pages` publisher described below operates separately.
+
+For an Actions publication, confirm owner approval of that route and the reviewed
+site for the exact `main` commit. Verify that Pages uses GitHub Actions and the
+[protected `github-pages` environment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+restricts deployment to `main`. Changing the legacy source or environment rules
+requires separate approval. Keep organizer secrets and private-source reads out of CI.
+
+Leave the Actions [repository variable](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#creating-configuration-variables-for-a-repository)
+`SYMPOSIUM_PAGES_APPROVED_RUN` unset. Reserve this name across scopes. A matching
+organization variable could supply a value when the repository variable is absent.
+The build does not use the deployment environment's variables. This value is public
+configuration. Never put credentials in it.
+
+For each separately authorized Actions publication, follow these steps.
+
+1. Confirm organizer consent and the exact lowercase `main` SHA. Check the
+   [run history for this workflow](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow)
+   across all events, including pending runs. In a quiet window, the approving
+   operator sets the variable before dispatch to `<full-lowercase-sha>:<next-run-number>`.
+   Use one more than the latest `pages.yml` run number. Stop if uncertain.
+2. Dispatch on `main` with that SHA as `approved_sha`. Check the assigned number,
+   SHA and first attempt. A push can consume the number. A concurrent matching
+   dispatch could use it. Never retarget a queued run or retry a prior attempt.
+3. Clear the variable after the run finishes or immediately if abandoned.
+   Cancel any unintended run and check its outcome. Clearing the variable cannot
+   be relied on to stop an active run. Review afresh for each new run.
+
+Repository writers may both dispatch and set variables. Require a separate
+owner decision. To enforce two people, require independent review before upload
+and disable self-review and bypass. A deployment-only review happens too late.
+
+After an authorized publication, verify the run and the deployed `/Symposium/`
+bytes against the approved build. Check attribution, search and reset, keyboard
+controls, mobile layout, light and dark modes, no-JavaScript content and downloads.
 
 ### Branch publishing when Actions is unavailable
 
