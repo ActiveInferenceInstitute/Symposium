@@ -4,7 +4,7 @@
   "tier": "python-service",
   "standard_version": "1.0.0",
   "baseline": {
-    "commit": "1cca3246b9258f87f5e36eb419c65785f070d8ea",
+    "commit": "9c78006c20258bc434f54e0ce147157bd482dd0f",
     "measured_at": "2026-11-10"
   },
   "waivers": []
