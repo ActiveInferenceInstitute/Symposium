@@ -8,7 +8,7 @@ Use this portable bundle to choose a procedure and record what its result suppor
 
 ## Choose a workflow
 
-- Use the [Symposium guides](https://github.com/ActiveInferenceInstitute/Symposium/blob/fed947059b807a11e273d84ba184cf8ed462e199/docs/guides/README.md) to find the documented registration, review and Organizer workflows. This catalogue route is a guide reference.
+- Use the [Symposium guides](https://github.com/ActiveInferenceInstitute/Symposium/blob/2350a3735b77b0d1de35408a613ed45ee989aea3/docs/guides/README.md) to find the documented registration, review and Organizer workflows. This catalogue route is a guide reference.
 - Use [Check Institute repository readiness](aii-check-readiness/SKILL.md) to review the public repository against Institute criteria. For event-program readiness, run `uv run symposium organize readiness --public-dir data/public/2026` from a locked Symposium checkout and record the edition, revision and approved public input path.
 
 The source links identify reviewed procedures. Check the runtime, input and revision listed by the route before using a retained check as evidence. Record a new observation separately.
