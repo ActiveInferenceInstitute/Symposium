@@ -27,6 +27,15 @@ require_env() {
   fi
 }
 
+# The site arm needs only the package, so a runtime-only sync is enough
+# (the Pages job does not install the dev tools).
+require_package() {
+  if ! uv run --no-sync python -c "import symposium" >/dev/null 2>&1; then
+    printf 'gate: the project package is not synced; run: uv sync --locked --python 3.12\n' >&2
+    exit 2
+  fi
+}
+
 arm_lint() {
   uv run --no-sync ruff check "${RUFF_TARGETS[@]}"
   uv run --no-sync ruff format --check "${RUFF_TARGETS[@]}"
@@ -103,7 +112,7 @@ run_arm() {
     test-fast) require_env; "arm_test_fast" ;;
     build) "arm_build" ;;
     program) require_env; "arm_program" ;;
-    site) require_env; "arm_site" ;;
+    site) require_package; "arm_site" ;;
     docs) "arm_docs" ;;
     gnn) "arm_gnn" ;;
     *) printf 'unknown arm: %s\n' "$1" >&2; exit 2 ;;
