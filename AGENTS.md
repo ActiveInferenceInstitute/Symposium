@@ -93,8 +93,8 @@ conventions to follow when changing Symposium.
   `pyproject.toml`; retain historical measurements without restamping them.
 - Mocking is expected where it keeps tests deterministic: realistic fixtures
   and edge cases instead of live calls.
-- `ruff check` and `ruff format --check` are the lint and format gates; CI runs
-  Python 3.12, 3.13 and 3.14.
+- `ruff check` and `ruff format --check` are the lint and format gates; the
+  Tests workflow covers Python 3.12, 3.13 and 3.14 when enabled.
 
 ### Providers and outputs
 
