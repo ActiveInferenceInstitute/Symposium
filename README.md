@@ -240,7 +240,7 @@ uv sync --locked --extra dev
 instead of restating commands (`test-fast` is local-only), so when the Tests
 workflow is enabled the coverage gate and the lint, build, program and
 documentation checks are the same text in both places.
-The coverage regression gate is 80%. Tests cover historical
+The coverage regression gate is 90.01%. Tests cover historical
 workflows, real temporary CSV files, offline onboarding, failure cases, and generated
 reports. Tests requiring live providers are opt-in (`uv run python -m pytest
 --run-real-api -m real_api`) and require credentials. Recorded wall times per arm are
