@@ -11,7 +11,7 @@ import pytest
 
 from symposium.organizing.artifacts import stage_abstract_book, write_dossiers
 from symposium.organizing.book_profiles import BookProfilesError, load_book_profiles
-from symposium.organizing.models import PublicBundle, canonical_bytes, content_hash
+from symposium.organizing.models import PublicBundle, canonical_bytes, content_hash, text_hash
 from symposium.organizing.visualizations import CohortDocument
 from tests.test_cli_organize import invoke
 from tests.test_organizing_site import bundle as bundle
@@ -67,6 +67,49 @@ def test_book_profile_tampering_refuses_before_workspace_creation(
     with pytest.raises(BookProfilesError):
         stage_abstract_book(bundle, tmp_path / "rejected", presenter_profiles=tampered)
     assert not (tmp_path / "rejected").exists()
+
+
+def test_book_rebuild_refuses_old_profile_binding_and_keeps_pending_abstract(
+    bundle: PublicBundle, document: CohortDocument, tmp_path: Path
+) -> None:
+    talk = bundle["presentations"][0]
+    talk.update(abstract="", abstract_sha256=text_hash(""))
+    capture = public_profile_path(bundle, document, tmp_path)
+    (participant,) = document["participants"]
+    bundle["participants"] = [participant]
+    old_profiles = load_book_profiles(capture, bundle)
+    old = stage_abstract_book(bundle, tmp_path / "before", presenter_profiles=old_profiles)
+
+    # Refresh the separately authorized cohort as well as the program roster.
+    revised: PublicBundle = {**bundle, "participants": []}
+    rejected = tmp_path / "rejected"
+    with pytest.raises(BookProfilesError, match="not bound to the admitted 2026 program"):
+        stage_abstract_book(revised, rejected, presenter_profiles=old_profiles)
+    assert not rejected.exists()
+    document["participants"] = []
+    document["participant_order"] = []
+    document["records_sha256"] = content_hash([])
+    document["source"].update(
+        included_participants=0,
+        public_view_total_rows=0,
+        capture_file_sha256=content_hash({"rows": []}),
+    )
+    refreshed = tmp_path / "refreshed-public.json"
+    refreshed.write_bytes(canonical_bytes(document))
+    profiles = load_book_profiles(refreshed, revised)
+    new = stage_abstract_book(revised, tmp_path / "after", presenter_profiles=profiles)
+
+    old_text = html.unescape((old / "manuscript/01_abstract_book.md").read_text())
+    new_text = html.unescape((new / "manuscript/01_abstract_book.md").read_text())
+    manifest = json.loads((new / "abstract_manifest.json").read_text())
+    for field in ("affiliations", "background", "orcid"):
+        assert participant[field] in old_text
+        assert participant[field] not in new_text
+        assert participant[field] not in json.dumps(manifest)
+    assert manifest["presenter_profiles"]["profiles"] == []
+    assert "No program abstract has been published for this presentation yet." in new_text
+    # Withdrawal of registration answers does not remove the separate approved talk.
+    assert f"Presenter: {talk['presenter']}" in new_text
 
 
 def test_organizer_dossier_keeps_internal_source_provenance(

@@ -338,9 +338,14 @@ actual hosted files and compare them with those reviewed hashes before changing
 documentation from reserved/pending to published. Track CI and website deployment
 outcomes separately. See the [3.4.0 release record](../releases/release_3_4_0.md) for current status.
 
-Review the native outputs and copy only the reviewed PDF/DOCX into the artifact
-staging directory as `book.pdf` and `book.docx`. The renderer applies a documented,
-process-local Template compatibility policy to preserve literal tilde and
+Review the native outputs and copy the reviewed PDF/DOCX into the private
+artifact staging directory as `book.pdf` and `book.docx`, together with the
+same render's unchanged `render_manifest.json`. Indexing and staging refuse a
+book if the manifest is missing or does not match both the current bundle and
+the book's bytes. After a consent change, rebuild and review the book for the
+new bundle or stage without it. The manifest remains private and does not replace
+organizer review. The renderer applies a documented, process-local Template
+compatibility policy to preserve literal tilde and
 middle-dot characters, fails if the expected Template contract changes, and sets
 Word and PDF page geometry to A4 with 18 mm margins. It records original/native and final
 artifact hashes. The PDF uses staged, hash-recorded DejaVu Serif font files from

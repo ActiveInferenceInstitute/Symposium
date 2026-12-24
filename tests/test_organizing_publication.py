@@ -1,16 +1,19 @@
 """Real publication files, consent revocation, and deliberate negative controls."""
 
+import copy
 import hashlib
 import html
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 from icalendar import Calendar
 from PIL import Image, PngImagePlugin
 
+from symposium.organizing.artifacts import write_dossiers
 from symposium.organizing.bridge import FIELDS
-from symposium.organizing.models import PublicationError, content_hash
+from symposium.organizing.models import PublicationError, PublicBundle, content_hash, public_id
 from symposium.organizing.projection import project_snapshot
 from symposium.organizing.publication import (
     stage_public,
@@ -19,6 +22,8 @@ from symposium.organizing.publication import (
     write_calendar,
     write_participant_briefs,
 )
+from symposium.organizing.review import review_update
+from symposium.organizing.site import build_site
 
 NOW = "2026-10-26T12:00:00Z"
 
@@ -137,31 +142,95 @@ def test_briefs_literal_source_answers_and_resources(inputs, tmp_path):
         write_participant_briefs(bundle, tmp_path / "participants")
 
 
+def _write_docx(path: Path, *paragraphs: str) -> None:
+    body = "".join(f"<w:p><w:r><w:t>{html.escape(text)}</w:t></w:r></w:p>" for text in paragraphs)
+    with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(
+            "word/document.xml",
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            f"<w:body>{body}</w:body></w:document>",
+        )
+        archive.writestr(
+            "[Content_Types].xml",
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Override PartName="/word/document.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            "</Types>",
+        )
+        archive.writestr(
+            "_rels/.rels",
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" '
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+            'Target="word/document.xml"/></Relationships>',
+        )
+
+
+def _write_render_manifest(bundle: PublicBundle, root: Path, *formats: str) -> Path:
+    outputs = {}
+    for kind in formats:
+        path = root / f"book.{kind}"
+        outputs[kind] = {
+            "path": str(path),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+    manifest = root / "render_manifest.json"
+    manifest.write_text(
+        json.dumps({"schema_version": 1, "bundle_sha256": content_hash(bundle), "outputs": outputs})
+    )
+    return manifest
+
+
 def test_stage_manifest_allowlist_and_real_docx(inputs, tmp_path):
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
     write_calendar(inputs[0], artifacts / "program.ics", generated_at=NOW)
     write_participant_briefs(inputs[0], artifacts / "participants")
-    with zipfile.ZipFile(artifacts / "book.docx", "w") as archive:
-        archive.writestr(
-            "word/document.xml",
-            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Synthetic public abstract</w:t></w:r></w:p></w:body></w:document>',
-        )
-        archive.writestr(
-            "[Content_Types].xml",
-            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>',
-        )
+    _write_docx(artifacts / "book.docx", "Synthetic public abstract")
+    _write_render_manifest(inputs[0], artifacts, "docx")
     (artifacts / "private.json").write_text('{"email":"private@example.org"}')
     index = write_artifact_index(inputs[0], artifacts)
-    assert "private.json" not in index.read_text()
+    index_files = json.loads(index.read_text())["files"]
+    assert "private.json" not in index_files
+    assert "render_manifest.json" not in index_files
     output = tmp_path / "public"
     assert stage(inputs, output, artifacts_dir=artifacts) == output / "program.json"
     assert verify_public_tree(output) == inputs[0]
     assert not (output / "private.json").exists()
+    assert not (output / "render_manifest.json").exists()
     assert (output / "book.docx").read_bytes() == (artifacts / "book.docx").read_bytes()
     assert "synthetic-private" not in (output / "publication.json").read_text()
     with pytest.raises(FileExistsError):
         stage(inputs, output, artifacts_dir=artifacts)
+
+
+@pytest.mark.parametrize("fault", ["missing", "malformed", "missing_output", "wrong_digest"])
+def test_invalid_book_binding_blocks_indexing_and_staging(inputs, tmp_path, fault):
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    _write_docx(artifacts / "book.docx", "Synthetic public abstract")
+    manifest = _write_render_manifest(inputs[0], artifacts, "docx")
+    index = write_artifact_index(inputs[0], artifacts)
+    if fault == "missing":
+        manifest.unlink()
+    elif fault == "malformed":
+        manifest.write_text("{")
+    else:
+        receipt = json.loads(manifest.read_text())
+        if fault == "missing_output":
+            del receipt["outputs"]["docx"]
+        else:
+            receipt["outputs"]["docx"]["sha256"] = "0" * 64
+        manifest.write_text(json.dumps(receipt))
+
+    with pytest.raises(PublicationError, match="(?i)book render manifest"):
+        stage(inputs, tmp_path / "public", artifacts_dir=artifacts)
+    assert not (tmp_path / "public").exists()
+    index.unlink()
+    with pytest.raises(PublicationError, match="(?i)book render manifest"):
+        write_artifact_index(inputs[0], artifacts)
+    assert not index.exists()
 
 
 @pytest.mark.parametrize(
@@ -215,22 +284,170 @@ def test_tree_rejects_private_and_altered_entries(inputs, tmp_path, fault):
         verify_public_tree(output)
 
 
-def test_modified_artifact_rejected_and_revocation_removes_brief(inputs, tmp_path):
-    bundle, snapshot, ledger = inputs
+def test_modified_artifact_is_rejected_before_staging(inputs, tmp_path):
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
-    briefs = write_participant_briefs(bundle, artifacts / "participants")
-    write_artifact_index(bundle, artifacts)
-    stage(inputs, tmp_path / "before", artifacts_dir=artifacts)
+    briefs = write_participant_briefs(inputs[0], artifacts / "participants")
+    write_artifact_index(inputs[0], artifacts)
     briefs[0].write_text("altered")
-    with pytest.raises(PublicationError):
+    with pytest.raises(PublicationError, match="Artifact digest mismatch"):
         stage(inputs, tmp_path / "altered", artifacts_dir=artifacts)
-    snapshot["tables"]["participants"]["rows"][0]["values"]["c-share_publicly"]["value"] = "No"
-    revised, fresh_ledger = project_snapshot(snapshot, bundle["event"], bundle["resources"])
-    stage((revised, snapshot, fresh_ledger), tmp_path / "after")
-    assert verify_public_tree(tmp_path / "after")["participants"] == []
-    assert not (tmp_path / "after" / "participants").exists()
-    assert list((tmp_path / "before" / "participants").glob("*.md"))
+    assert not (tmp_path / "altered").exists()
+
+
+def test_consent_withdrawal_rebuild_excludes_stale_brief_book_and_links(inputs, tmp_path):
+    base, snapshot, _ = inputs
+    table = snapshot["tables"]["participants"]
+    consenting = table["rows"][0]
+    consenting["values"]["c-background"] = {"value": "Synthetic withdrawal marker"}
+    withheld = copy.deepcopy(consenting)
+    withheld["rowId"] = "withheld-private-row"
+    withheld_name = "Synthetic Withheld Learner"
+    withheld_affiliation = "Synthetic Withheld Lab"
+    withheld_id = public_id("person", withheld_name.casefold())
+    withheld["values"].update(
+        {
+            "c-name": {"value": withheld_name},
+            "c-affiliations": {"value": withheld_affiliation},
+            "c-background": {"value": "Synthetic withheld marker"},
+            "c-share_publicly": {"value": "No"},
+        }
+    )
+    table["rows"].append(withheld)
+    table["totalRows"] = 2
+    snapshot["tables"]["presentations"]["rows"][0]["values"]["c-abstract"] = {"value": ""}
+
+    # Flipping consent alone makes this registration publishable.
+    withheld["values"]["c-share_publicly"]["value"] = "Yes"
+    eligible, _ = project_snapshot(snapshot, base["event"], base["resources"])
+    assert withheld_id in {item["id"] for item in eligible["participants"]}
+    withheld["values"]["c-share_publicly"]["value"] = "No"
+
+    before, before_ledger = project_snapshot(snapshot, base["event"], base["resources"])
+    (person,) = before["participants"]
+    brief = f"participants/{person['id']}.md"
+    download = f"downloads/{brief}"
+    book = "book.docx"
+    book_download = f"downloads/{book}"
+    pending = "No program abstract has been published for this presentation yet."
+
+    def rebuild(label, bundle, ledger, *, book_paragraphs, stale_brief=None):
+        workspace = tmp_path / label
+        artifacts = workspace / "artifacts"
+        artifacts.mkdir(parents=True)
+        write_dossiers(bundle, artifacts / "dossiers")
+        write_calendar(bundle, artifacts / "program.ics", generated_at=NOW)
+        write_participant_briefs(bundle, artifacts / "participants")
+        if stale_brief is not None:
+            (artifacts / brief).write_bytes(stale_brief)
+        _write_docx(artifacts / book, *book_paragraphs)
+        _write_render_manifest(bundle, artifacts, "docx")
+        write_artifact_index(bundle, artifacts)
+        public = workspace / "public"
+        stage((bundle, snapshot, ledger), public, artifacts_dir=artifacts)
+        site = workspace / "site"
+        build_site(verify_public_tree(public), site, assets_dir=public, artifacts_dir=public)
+        return artifacts, public, site
+
+    old_artifacts, old_public, old_site = rebuild(
+        "before",
+        before,
+        before_ledger,
+        book_paragraphs=("Synthetic program book", person["name"], person["background"]),
+    )
+    assert person["name"] == consenting["values"]["c-name"]["value"]
+    old_html = (old_site / "index.html").read_text()
+    assert f'id="participant-{person["id"]}"' in old_html
+    assert f'href="{download}"' in old_html and person["background"] in old_html
+    old_brief = (old_public / brief).read_bytes()
+    assert person["background"].encode() in old_brief
+    assert (old_site / download).read_bytes() == old_brief
+    assert f'href="{book_download}"' in old_html
+    old_book = (old_public / book).read_bytes()
+    assert (old_site / book_download).read_bytes() == old_book
+    with zipfile.ZipFile(old_site / book_download) as archive:
+        body = archive.read("word/document.xml")
+    assert person["name"].encode() in body and person["background"].encode() in body
+
+    consenting["values"]["c-share_publicly"]["value"] = "No"
+    revised, revised_ledger = project_snapshot(snapshot, base["event"], base["resources"])
+    rejected = tmp_path / "rejected"
+    with pytest.raises(PublicationError, match="Artifact index is not bound to this bundle"):
+        stage((revised, snapshot, revised_ledger), rejected, artifacts_dir=old_artifacts)
+    assert not rejected.exists()
+
+    retained = tmp_path / "retained"
+    retained.mkdir()
+    (retained / book).write_bytes(old_book)
+    receipt = "render_manifest.json"
+    old_receipt = (old_artifacts / receipt).read_bytes()
+    (retained / receipt).write_bytes(old_receipt)
+    with pytest.raises(PublicationError, match="Book render manifest is not bound to this bundle"):
+        write_artifact_index(revised, retained)
+    assert not (retained / "artifact_index.json").exists()
+    assert (retained / book).read_bytes() == old_book
+    assert (retained / receipt).read_bytes() == old_receipt
+
+    artifacts, public, site = rebuild(
+        "after",
+        revised,
+        revised_ledger,
+        book_paragraphs=("Synthetic program book", pending),
+        stale_brief=old_brief,
+    )
+    assert (artifacts / brief).read_bytes() == (old_public / brief).read_bytes() == old_brief
+    assert brief not in json.loads((artifacts / "artifact_index.json").read_text())["files"]
+    assert not (public / brief).exists() and not (site / download).exists()
+    new_html = (site / "index.html").read_text()
+    assert f'href="{download}"' not in new_html
+    assert f'href="{book_download}"' in new_html
+    assert (public / book).read_bytes() == (site / book_download).read_bytes() != old_book
+
+    for roots, forbidden in (
+        (
+            (old_public, old_site, public, site),
+            (withheld_name, withheld_affiliation, withheld_id),
+        ),
+        ((public, site), (person["id"], person["name"], person["background"])),
+    ):
+        tokens = tuple(token.encode() for token in forbidden)
+        for root in roots:
+            for path in root.rglob("*"):
+                name = path.relative_to(root).as_posix().encode()
+                assert not any(token in name for token in tokens), path
+                if path.is_file():
+                    if path.suffix == ".docx":
+                        with zipfile.ZipFile(path) as archive:
+                            payload = archive.read("word/document.xml")
+                    else:
+                        payload = path.read_bytes()
+                    assert not any(token in payload for token in tokens), path
+
+    for tree, preview in ((old_public, old_site), (public, site)):
+        (talk,) = json.loads((tree / "program.json").read_text())["presentations"]
+        assert talk["abstract"] == ""
+        dossier = f"dossiers/{talk['id']}.md"
+        assert pending in (tree / dossier).read_text()
+        assert pending in (preview / "downloads" / dossier).read_text()
+        assert pending in (preview / "index.html").read_text()
+        discovery = json.loads((preview / "search-index.json").read_text())
+        (entry,) = [item for item in discovery["entries"] if item["kind"] == "presentation"]
+        assert entry["id"] == talk["id"] and entry["text"] == ""
+        downloaded_calendar = (preview / "downloads/program.ics").read_bytes()
+        assert downloaded_calendar == (tree / "program.ics").read_bytes()
+
+    calendar = (public / "program.ics").read_bytes()
+    assert calendar == (old_public / "program.ics").read_bytes()
+    (session,) = Calendar.from_ical(calendar).walk("VEVENT")
+    assert session.decoded("dtstart").isoformat() == "2026-11-01T12:00:00+00:00"
+
+    # This review stays separate from both public trees; it does not decide why a record vanished.
+    review = review_update(old_public, public)
+    assert review["participant_removals_require_review"] is True
+    assert review["records"]["participants"]["removed"] == [
+        {"id": person["id"], "name": person["name"]}
+    ]
+    assert review["artifacts"] == {"added": [], "removed": [brief], "changed": [book]}
 
 
 @pytest.mark.parametrize("fault", ["none", "metadata", "sha", "origin", "symlink"])
@@ -283,8 +500,10 @@ def test_artifact_boundaries(inputs, tmp_path, fault):
         (artifacts / "program.ics").symlink_to(tmp_path / "outside")
     elif fault == "bad_pdf":
         (artifacts / "book.pdf").write_text("not a PDF")
+        _write_render_manifest(inputs[0], artifacts, "pdf")
     elif fault == "bad_zip":
         (artifacts / "book.docx").write_text("not a ZIP")
+        _write_render_manifest(inputs[0], artifacts, "docx")
     if fault in {"private", "symlink", "bad_pdf", "bad_zip"}:
         with pytest.raises(PublicationError):
             write_artifact_index(inputs[0], artifacts)
@@ -402,6 +621,7 @@ def test_pdf_real_parse_public_text_links_and_metadata(inputs, tmp_path):
     parsed = PdfReader(artifacts / "book.pdf", strict=True)
     assert parsed.pages[0].extract_text() == "Approved synthetic abstract."
     assert parsed.metadata.title == "Public book"
+    _write_render_manifest(inputs[0], artifacts, "pdf")
     index = write_artifact_index(inputs[0], artifacts)
     assert json.loads(index.read_text())["files"]["book.pdf"] == hashlib.sha256(raw).hexdigest()
     stage(inputs, tmp_path / "public", artifacts_dir=artifacts)
@@ -423,6 +643,7 @@ def test_pdf_page_without_indirect_reference_is_rejected(inputs, tmp_path):
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
     (artifacts / "book.pdf").write_bytes(output.getvalue())
+    _write_render_manifest(inputs[0], artifacts, "pdf")
     with pytest.raises(PublicationError, match="PDF page has no indirect reference"):
         write_artifact_index(inputs[0], artifacts)
     assert not (artifacts / "artifact_index.json").exists()
@@ -501,6 +722,7 @@ def test_pdf_rejects_private_content_and_active_features(inputs, tmp_path, fault
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
     (artifacts / "book.pdf").write_bytes(raw)
+    _write_render_manifest(inputs[0], artifacts, "pdf")
     with pytest.raises(PublicationError):
         write_artifact_index(inputs[0], artifacts)
     assert not (artifacts / "artifact_index.json").exists()
@@ -511,6 +733,7 @@ def test_pdf_initial_view_is_bounded_internal_destination(inputs, tmp_path, view
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
     (artifacts / "book.pdf").write_bytes(pdf_fixture(catalog_extra="/OpenAction " + view))
+    _write_render_manifest(inputs[0], artifacts, "pdf")
     write_artifact_index(inputs[0], artifacts)
     stage(inputs, tmp_path / "public", artifacts_dir=artifacts)
     assert verify_public_tree(tmp_path / "public") == inputs[0]
@@ -531,6 +754,7 @@ def test_pdf_initial_view_rejects_actions_or_nonpage_destinations(inputs, tmp_pa
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
     (artifacts / "book.pdf").write_bytes(pdf_fixture(catalog_extra="/OpenAction " + view))
+    _write_render_manifest(inputs[0], artifacts, "pdf")
     with pytest.raises(PublicationError):
         write_artifact_index(inputs[0], artifacts)
 

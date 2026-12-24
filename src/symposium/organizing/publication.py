@@ -30,6 +30,7 @@ from .projection import project_snapshot
 
 BASIS = "published-program-and-affirmative-registration-consent"
 MAX_FILE_BYTES = 64 * 1024 * 1024
+_BOOK_FORMATS = {"book.pdf": "pdf", "book.docx": "docx"}
 
 
 def _utc(value: str) -> datetime:
@@ -138,10 +139,34 @@ def _digest(raw: bytes) -> str:
 
 def _allowed_artifacts(bundle: PublicBundle) -> set[str]:
     return (
-        {"book.pdf", "book.docx", "program.ics"}
+        {"program.ics", *_BOOK_FORMATS}
         | {f"dossiers/{p['id']}.md" for p in bundle["presentations"]}
         | {f"participants/{p['id']}.md" for p in bundle["participants"]}
     )
+
+
+def _check_book_binding(root: Path, bundle_sha256: str, files: dict[str, str]) -> None:
+    if not _BOOK_FORMATS.keys() & files.keys():
+        return
+    # An index can be recreated from retained files; require the renderer's original binding.
+    try:
+        manifest = json.loads(_read(root / "render_manifest.json"))
+    except (OSError, ValueError) as exc:
+        raise PublicationError("Book render manifest is missing or unreadable") from exc
+    if (
+        not isinstance(manifest, dict)
+        or type(manifest.get("schema_version")) is not int
+        or manifest["schema_version"] != 1
+        or not isinstance(manifest.get("outputs"), dict)
+    ):
+        raise PublicationError("Invalid book render manifest")
+    if manifest.get("bundle_sha256") != bundle_sha256:
+        raise PublicationError("Book render manifest is not bound to this bundle")
+    for name, kind in _BOOK_FORMATS.items():
+        if name in files:
+            output = manifest["outputs"].get(kind)
+            if not isinstance(output, dict) or output.get("sha256") != files[name]:
+                raise PublicationError(f"Book render manifest digest mismatch for {name}")
 
 
 def _scan_text(raw: bytes, *, book_contact: bool = False) -> None:
@@ -277,7 +302,7 @@ def _check_pdf(raw: bytes, *, book_contact: bool = False) -> None:
 
 def _check_artifact(name: str, raw: bytes) -> None:
     # Only these two reviewed book artifacts may carry the organizational cover contact.
-    book_contact = name in {"book.pdf", "book.docx"}
+    book_contact = name in _BOOK_FORMATS
     if name.endswith((".md", ".ics")):
         _scan_text(raw)
     if name.endswith(".ics"):
@@ -304,6 +329,7 @@ def _check_artifact(name: str, raw: bytes) -> None:
 
 
 def write_artifact_index(bundle: PublicBundle, artifacts_dir: Path) -> Path:
+    """Index allowlisted artifacts; books also need their private render manifest."""
     bundle = validate_bundle(bundle)
     root = Path(artifacts_dir)
     _no_symlinks(root)
@@ -314,12 +340,12 @@ def write_artifact_index(bundle: PublicBundle, artifacts_dir: Path) -> Path:
             raw = _read(path)
             _check_artifact(name, raw)
             files[name] = _digest(raw)
+    bundle_sha256 = content_hash(bundle)
+    _check_book_binding(root, bundle_sha256, files)
     result = root / "artifact_index.json"
     with result.open("xb") as stream:
         stream.write(
-            canonical_bytes(
-                {"schema_version": 1, "bundle_sha256": content_hash(bundle), "files": files}
-            )
+            canonical_bytes({"schema_version": 1, "bundle_sha256": bundle_sha256, "files": files})
         )
     return result
 
@@ -480,6 +506,7 @@ def stage_public(
             raise PublicationError("Artifact index is not bound to this bundle")
         if not set(index["files"]) <= _allowed_artifacts(bundle):
             raise PublicationError("Artifact index contains a forbidden filename")
+        _check_book_binding(root, index["bundle_sha256"], index["files"])
         for name, digest in index["files"].items():
             raw = _read(root / name)
             if _digest(raw) != digest:
