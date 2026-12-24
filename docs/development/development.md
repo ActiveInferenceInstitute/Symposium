@@ -86,21 +86,21 @@ historical failure or hand-edit the generated gate measurements.
 
 ## Continuous integration
 
-[CI](../../.github/workflows/ci.yml) has four jobs, each calling one or more arms:
+The [CI workflow](../../.github/workflows/ci.yml) defines four jobs, each calling one or more arms:
 `lint` (lint + docs, once), `test` (matrix on Python 3.12, 3.13 and 3.14), `build`
 (build + program, on the 3.12 pin) and `gnn-conformance` (display name
 `gnn conformance (pinned)`). Lint, the distribution build, edition validation and the
 public-site render used to run inside all three matrix entries; they now run once,
 and the documentation arm is new. A matrix entry is not evidence of a successful
-remote run. The workflow uses the `astral-sh/setup-uv` action, SHA-pinned at v10.3.3
+remote run. The workflow uses the `astral-sh/setup-uv` action, SHA-pinned at v10.4.2
 with uv `0.13.5`, rather than the shared `ActiveInferenceInstitute/.github`
 `setup-python-uv` composite action. The pinned
 GNN baseline is described in [.github/GNN.md](../../.github/GNN.md). Live-provider
 tests are opt-in through `--run-real-api -m real_api` and require authorization and
 credentials; default checks must not require paid requests.
 
-GitHub Actions is billing-locked org-wide here, so a local `./gate.sh all` is the
-available gate. Record what you actually ran.
+The Tests workflow is disabled in this repository, so a local `./gate.sh all` is
+the available gate. Record what you actually ran.
 
 ## Making a change
 

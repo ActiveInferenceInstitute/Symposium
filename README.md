@@ -1,6 +1,5 @@
 # Symposium: Active Inference Symposium Research Tools
 
-[![Tests](https://github.com/ActiveInferenceInstitute/Symposium/actions/workflows/ci.yml/badge.svg)](https://github.com/ActiveInferenceInstitute/Symposium/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Python tools for presenter research profiles, participant learning plans, project
@@ -202,7 +201,8 @@ print(f"{len(participants)} eligible registrations")
 
 Python 3.10/3.11 support ended in version 3.0. Upgrade to Python 3.12+
 and recreate the environment with `uv sync --locked --extra dev`; the development
-pin remains 3.12. CI verifies 3.12, 3.13, and 3.14. The separate native Template
+pin remains 3.12. The Tests workflow covers 3.12, 3.13, and 3.14 when enabled;
+it is currently disabled, and `./gate.sh all` runs the same arms locally. The separate native Template
 renderer continues to use its own Python 3.14 environment.
 
 Keep raw registrations, real source mappings, consent decisions and candidate
@@ -236,9 +236,10 @@ uv sync --locked --extra dev
 ./gate.sh all      # every arm (see ./gate.sh list)
 ```
 
-[`gate.sh`](gate.sh) is the one entry point. The workflow jobs call these arms
-instead of restating commands (`test-fast` is local-only), so the coverage gate and
-the lint, build, program and documentation checks are the same text in both places.
+[`gate.sh`](gate.sh) is the one entry point. The workflow file calls these arms
+instead of restating commands (`test-fast` is local-only), so when the Tests
+workflow is enabled the coverage gate and the lint, build, program and
+documentation checks are the same text in both places.
 The coverage regression gate is 80%. Tests cover historical
 workflows, real temporary CSV files, offline onboarding, failure cases, and generated
 reports. Tests requiring live providers are opt-in (`uv run python -m pytest
