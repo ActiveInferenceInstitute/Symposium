@@ -41,7 +41,7 @@ NOTES = {
     "build": "uv build (sdist + wheel)",
     "program": "edition scaffold, approved public tree, site render",
     "site": "site render from the verified public tree",
-    "docs": "relative links, docs index, gate-arm list",
+    "docs": "relative links, docs index, gate-arm list, coverage threshold",
     "gnn": "pinned parser install + verification (uv cache warm)",
 }
 

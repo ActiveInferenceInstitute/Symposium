@@ -53,8 +53,8 @@ checkout.
   `uv run --no-sync python -c "import pandas"` now succeeds.
 - [x] **The wheel gap is closed for the development pin.** The same sync populated
   the `cp312-…-arm64` wheels that were missing; no lock or version change was made.
-- [x] **The test suite runs here.** `./gate.sh test` (the full suite with the 80%
-  coverage gate) passed in this checkout; the counts, coverage and wall time for
+- [x] **The test suite runs here.** `./gate.sh test` (the full suite with the
+  90.01% coverage gate) passed in this checkout; the counts, coverage and wall time for
   that run are in the generated
   [gate measurements](docs/_generated/gate-measurements.md) rather than copied here.
   This is one host's run, not cross-platform or release evidence.

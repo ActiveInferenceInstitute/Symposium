@@ -17,6 +17,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 PUBLIC_DIR="data/public/2026"
 RUFF_TARGETS=(src/ tests/ scripts/ run.py launch.py)
 GNN_ENV=".gate/gnn"
+# Exact helper versions: the GNN parser is installed --no-deps, so these are the
+# only third-party packages in the isolated conformance environment.
+GNN_HELPER_DEPS=(defusedxml==0.7.1 psutil==7.2.2 pyyaml==6.0.4)
 
 # Arms that run project tools need the synced environment; say so instead of
 # failing with "Failed to spawn: ruff" or "No module named pytest".
@@ -91,9 +94,9 @@ arm_gnn() {
   local spec
   rm -rf "$GNN_ENV"
   uv venv --quiet "$GNN_ENV"
-  uv pip install --quiet --python "$GNN_ENV/bin/python" defusedxml psutil pyyaml
+  UV_HTTP_TIMEOUT=60 uv pip install --quiet --python "$GNN_ENV/bin/python" "${GNN_HELPER_DEPS[@]}"
   spec="$("$GNN_ENV/bin/python" scripts/gnn_conformance.py --spec)"
-  uv pip install --quiet --python "$GNN_ENV/bin/python" --no-deps "$spec"
+  UV_HTTP_TIMEOUT=60 uv pip install --quiet --python "$GNN_ENV/bin/python" --no-deps "$spec"
   "$GNN_ENV/bin/python" scripts/gnn_conformance.py
 }
 

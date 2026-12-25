@@ -11,6 +11,7 @@ Run through ``./gate.sh gnn``, which creates the isolated parser environment.
 
 from __future__ import annotations
 
+import http.client
 import json
 import shutil
 import sys
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PIN_PATH = ROOT / ".github" / "gnn-pin.json"
 EXEMPLAR_PATH = "input/gnn_files/basics/static_perception.md"
 REQUIRED_FIELDS = ("schema", "repository", "revision", "tag")
+DOWNLOAD_TIMEOUT_SECONDS = 60
 
 
 def load_pin(path: Path = PIN_PATH) -> dict[str, str]:
@@ -66,6 +68,20 @@ def type_check(models: list[Path], output_dir: Path) -> None:
         )
 
 
+def download_exemplar(
+    url: str, destination: Path, timeout: float = DOWNLOAD_TIMEOUT_SECONDS
+) -> None:
+    """Download the pinned exemplar with a bounded timeout and a clear failure."""
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            with destination.open("wb") as handle:
+                shutil.copyfileobj(response, handle)
+    except (OSError, http.client.HTTPException) as exc:
+        raise SystemExit(
+            f"could not download pinned exemplar {url} within {timeout:g}s: {exc}"
+        ) from exc
+
+
 def requirement(pin: dict[str, str]) -> str:
     """PEP 508 direct reference for the pinned revision (used for the install)."""
     return f"generalized-notation-notation @ git+https://github.com/{pin['repository']}.git@{pin['revision']}"
@@ -97,7 +113,7 @@ def main() -> int:
                 f"{pin['revision']}/{EXEMPLAR_PATH}"
             )
             exemplar = output_dir / Path(EXEMPLAR_PATH).name
-            urllib.request.urlretrieve(exemplar_url, exemplar)
+            download_exemplar(exemplar_url, exemplar)
             check_parsed(exemplar)
             type_check([exemplar], output_dir)
             source, checked = "pinned-exemplar", 1

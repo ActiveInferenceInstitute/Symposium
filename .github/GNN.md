@@ -23,10 +23,24 @@ readers only.
 | Display name | `gnn conformance (pinned)` |
 | Command | `./gate.sh gnn` |
 
-The arm creates an isolated environment (`.gate/gnn`), installs `defusedxml`,
-`psutil` and `pyyaml`, then installs the pinned package with `--no-deps` from
+The arm creates an isolated environment (`.gate/gnn`), installs the pinned helper
+dependencies, then installs the pinned package with `--no-deps` from
 `git+https://github.com/<repository>.git@<revision>`. It needs no project
 dependency environment, and it is not part of the test matrix.
+
+## Pinned helper environment
+
+The parser is installed with `--no-deps`, so its conformance result is determined by
+the pin revision and these exact helper versions:
+
+| Package | Version |
+| --- | --- |
+| `defusedxml` | `0.7.1` |
+| `psutil` | `7.2.2` |
+| `pyyaml` | `6.0.4` |
+
+`gate.sh` passes `UV_HTTP_TIMEOUT=60` to bound uv's network operations. CI runs this
+arm on Python 3.12 with uv `0.13.5`.
 
 ## What it parses
 
@@ -42,7 +56,9 @@ installed `gnn.__version__` to equal `tag` without its `v`, then:
   failure; the gate requires exactly `True` and reports any other value.
 - **No sketches.** It fetches
   `https://raw.githubusercontent.com/<repository>/<revision>/input/gnn_files/basics/static_perception.md`
-  and applies the same parse, syntax and type checks to that exemplar.
+  with a 60-second timeout and applies the same parse, syntax and type checks to that
+  exemplar. A timeout or HTTP failure exits with the URL, timeout and underlying
+  error.
 
 The run prints one JSON line: `gnn-version`, `pin-revision`, `models`, `source`
 (`repository` or `pinned-exemplar`) and `result`. `result` depends on the source:
