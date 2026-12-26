@@ -1,24 +1,27 @@
 # Symposium data
 
-`public/2026/` is the approved **November 12, 2026** public snapshot, the final
-presenter lineup: 55 contributions, 19 explicit UTC sessions and 119 consenting
-participant profiles. Version 3.3.0 regenerates its program, portraits, dossiers,
-participant briefs, calendar, PDF/Word books and manifest from that snapshot. Its
-date does not imply consent beyond the affirmative answers captured for it.
+`public/2026/` is the approved **December 4, 2026** public snapshot for 3.4.1.
+It corrects one presenter abstract from the **November 21, 2026** snapshot used
+for 3.4.0. The final lineup has 55 contributions, 19 explicit UTC sessions and
+131 consenting participant profiles. Each version builds its program, portraits,
+dossiers, participant briefs, calendar, PDF/Word books and manifest from its own
+snapshot. Neither date implies consent beyond the affirmative answers captured.
 
 The participant analyses still use a separate admitted 55-record public 2026 cohort,
 captured November 5; 15 have no substantive answers. Raw captures, consent records,
 source row identifiers, private execution evidence and generated provider drafts
 remain outside this public data tree. Absence from one snapshot does not by itself
 establish a withdrawal or an identity change. See the
-[3.3.0 release record](../docs/releases/release_3_3_0.md).
+[3.4.1 release record](../docs/releases/release_3_4_1.md) and
+[3.4.0 release record](../docs/releases/release_3_4_0.md).
 
-The version 3.3.0 book is published separately on Zenodo at
-[10.5281/zenodo.24161029](https://doi.org/10.5281/zenodo.24161029); its public
+The version 3.4.1 book is published separately on Zenodo at
+[10.5281/zenodo.24838459](https://doi.org/10.5281/zenodo.24838459); its public
 downloads match the checked-in `book.pdf` and `book.docx` byte for byte. The
-[GitHub v3.3.0 release](https://github.com/ActiveInferenceInstitute/Symposium/releases/tag/v3.3.0)
-carries the same six book-package files. The earlier 3.2.0 edition remains at
-[10.5281/zenodo.23986505](https://doi.org/10.5281/zenodo.23986505).
+[GitHub v3.4.1 release](https://github.com/ActiveInferenceInstitute/Symposium/releases/tag/v3.4.1)
+carries the same six book-package files. Version 3.4.0 remains at
+[10.5281/zenodo.24409077](https://doi.org/10.5281/zenodo.24409077), and the earlier
+3.3.0 edition at [10.5281/zenodo.24161029](https://doi.org/10.5281/zenodo.24161029).
 
 `inputs/aif_2024/` contains historical presenter exports and registrations.
 `inputs/aif_2025/` contains historical participant registrations.

@@ -77,11 +77,16 @@ def run_arm(arm: str) -> dict[str, object]:
     started = time.monotonic()
     result = subprocess.run(["./gate.sh", arm], cwd=ROOT, capture_output=True, text=True)
     elapsed = time.monotonic() - started
+    # Store the measured scope in the payload; the fallback describes legacy rows.
+    if arm == "docs":
+        notes = f"{NOTES['docs']}, coverage threshold"
+    else:
+        notes = summarize(result.stdout + result.stderr)
     return {
         "arm": arm,
         "status": "pass" if result.returncode == 0 else f"fail ({result.returncode})",
         "seconds": round(elapsed, 2),
-        "notes": summarize(result.stdout + result.stderr),
+        "notes": notes,
     }
 
 

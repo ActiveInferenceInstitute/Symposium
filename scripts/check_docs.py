@@ -1,4 +1,4 @@
-"""Check the repository's documentation: relative links, docs index, gate arm list.
+"""Check the repository's documentation: links, docs index, gate arms, coverage threshold.
 
 Runs offline with the standard library only. ``./gate.sh docs`` is the entry point
 used by local runs and CI.
@@ -12,6 +12,8 @@ Checks:
   3. The current arm table in ``docs/_generated/gate-measurements.md`` names exactly
      the arms that ``./gate.sh list`` reports, in both directions, so a new or
      removed arm cannot land undocumented. Historical tables are ignored.
+  4. The coverage regression threshold stated in contributor docs matches
+     ``[tool.coverage.report] fail_under`` in ``pyproject.toml``.
 """
 
 from __future__ import annotations
@@ -19,7 +21,9 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.parse
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +35,40 @@ FENCE_OPEN = re.compile(r"^(`{3,}|~{3,})")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 REFERENCE = re.compile(r"^[ ]{0,3}\[[^\]]+\]:[ \t]*(?:\n[ \t]*)?(<[^>]*>|\S+)", re.MULTILINE)
 ARM_HEADER = "| Arm | Status |"
+COVERAGE_CONFIG_REL = "pyproject.toml"
+# Only backtick fences forbid their own marker in the info string. Use the
+# same opener to recognize a block and to stop an unfinished inline span.
+COVERAGE_FENCE = r" {0,3}(?:`{3,}[^`\n]*|~{3,}[^\n]*)$"
+COVERAGE_MARKUP = re.compile(
+    rf"^(?={COVERAGE_FENCE})"
+    r" {0,3}(?P<fence>(?P<marker>`|~)(?P=marker){2,})[^\n]*\n"
+    r".*?(?:^ {0,3}(?P=fence)(?P=marker)*[ \t]*$|\Z)"
+    # Escapes outside code consume one punctuation mark. Inline code may
+    # cross soft breaks, but cannot consume the start of a new block.
+    r"|\\[\\`<]"
+    r"|(?<!`)(?P<ticks>`+)(?!`)"
+    rf"(?:[^\n]|\n(?![ \t]*\n|{COVERAGE_FENCE}))*?(?<!`)(?P=ticks)(?!`)"
+    r"|(?P<comment><!--.*?(?:-->|\Z))",
+    re.DOTALL | re.MULTILINE,
+)
+# Current-threshold statements only; historical records and release notes are not
+# checked so their retained measurements remain unchanged.
+COVERAGE_STATEMENTS = {
+    "README.md": [
+        r"The coverage regression gate is ([0-9]+(?:\.[0-9]+)?)%",
+    ],
+    "AGENTS.md": [
+        r"`pytest` enforces the ([0-9]+(?:\.[0-9]+)?)% coverage gate declared in `pyproject\.toml`",
+        r"Coverage regression gate: `fail_under = ([0-9]+(?:\.[0-9]+)?)`",
+    ],
+    "docs/development/development.md": [
+        r"The coverage guard is `fail_under = ([0-9]+(?:\.[0-9]+)?)`",
+    ],
+    "tests/README.md": [
+        r"full suite with the ([0-9]+(?:\.[0-9]+)?)% coverage gate",
+        r"a ([0-9]+(?:\.[0-9]+)?)%\s+regression floor",
+    ],
+}
 
 
 def tracked_markdown() -> list[Path]:
@@ -280,9 +318,40 @@ def check_gate_arms() -> list[str]:
     return problems
 
 
+def check_coverage_threshold() -> list[str]:
+    """Tie the stated coverage threshold in contributor docs to pyproject.toml."""
+    config_path = ROOT / COVERAGE_CONFIG_REL
+    try:
+        config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+        expected = Decimal(str(config["tool"]["coverage"]["report"]["fail_under"]))
+    except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError, InvalidOperation) as exc:
+        return [f"cannot read coverage fail_under from {COVERAGE_CONFIG_REL}: {exc}"]
+    problems: list[str] = []
+    for rel, patterns in COVERAGE_STATEMENTS.items():
+        path = ROOT / rel
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            problems.append(f"cannot read {rel}: {exc}")
+            continue
+        text = COVERAGE_MARKUP.sub(lambda match: "" if match["comment"] else match[0], text)
+        for pattern in patterns:
+            matches = re.findall(pattern, text)
+            if not matches:
+                problems.append(f"{rel}: missing coverage threshold statement ({pattern})")
+                continue
+            for raw in matches:
+                if Decimal(raw) != expected:
+                    problems.append(
+                        f"{rel}: coverage threshold {raw}% disagrees with "
+                        f"fail_under = {expected} in {COVERAGE_CONFIG_REL}"
+                    )
+    return problems
+
+
 def main() -> int:
     files = tracked_markdown()
-    problems = check_links(files) + check_index() + check_gate_arms()
+    problems = check_links(files) + check_index() + check_gate_arms() + check_coverage_threshold()
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:
@@ -293,7 +362,7 @@ def main() -> int:
         return 1
     print(
         f"documentation checks passed ({len(files)} Markdown files, "
-        "relative links, docs index, gate arms)"
+        "relative links, docs index, gate arms, coverage threshold)"
     )
     return 0
 

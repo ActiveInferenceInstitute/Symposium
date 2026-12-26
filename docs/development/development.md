@@ -29,8 +29,8 @@ and `site` exit 2 with the `uv sync` command to run. `test-fast` is local-only; 
 | `build` | `uv build` (sdist and wheel) |
 | `program` | CLI version, edition scaffold validation, approved public tree, readiness, site render into a temporary directory |
 | `site` | `symposium organize site` into `$GATE_SITE_OUT`, or a fresh temporary directory when unset; an existing path is refused (the Pages workflow sets `_site`) |
-| `docs` | [`scripts/check_docs.py`](../../scripts/check_docs.py): relative links, docs index completeness, gate-arm list |
-| `gnn` | Pinned parser in an isolated `.gate/gnn` environment. The [conformance job](../../.github/GNN.md) checks the upstream exemplar while the repository has no local GNN sketch. |
+| `docs` | [`scripts/check_docs.py`](../../scripts/check_docs.py): relative links, docs index completeness, gate-arm list, coverage threshold match against `pyproject.toml` |
+| `gnn` | Pinned parser and helper dependencies in an isolated `.gate/gnn` environment. The [conformance job](../../.github/GNN.md) checks the upstream exemplar while the repository has no local GNN sketch. |
 
 `./gate.sh` with no arm runs `test-fast`: the six package-module suites without
 coverage instrumentation, the quickest signal that the package still imports and

@@ -7,9 +7,12 @@ stand-ins for the ``gnn`` modules the script imports lazily.
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import sys
 import types
+import urllib.response
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -91,15 +94,20 @@ def test_syntax_check_treats_text_as_content(conformance, monkeypatch, tmp_path)
     assert calls == [{"is_content": True}]
 
 
-def _patch_exemplar_download(conformance, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+def _patch_exemplar_download(
+    conformance, monkeypatch: pytest.MonkeyPatch, *, length: int | None = None
+) -> list[tuple[str, float | None]]:
     """Serve synthetic exemplar content in place of the network download."""
-    downloads: list[str] = []
+    downloads: list[tuple[str, float | None]] = []
 
-    def urlretrieve(url, target):
-        downloads.append(url)
-        Path(target).write_text("# exemplar\n", encoding="utf-8")
+    def urlopen(url, timeout=None):
+        downloads.append((url, timeout))
+        headers = Message()
+        if length is not None:
+            headers["Content-Length"] = str(length)
+        return urllib.response.addinfourl(io.BytesIO(b"# exemplar\n"), headers, url)
 
-    request = types.SimpleNamespace(urlretrieve=urlretrieve)
+    request = types.SimpleNamespace(urlopen=urlopen)
     monkeypatch.setattr(conformance, "urllib", types.SimpleNamespace(request=request))
     return downloads
 
@@ -133,5 +141,40 @@ def test_main_labels_pinned_exemplar_baseline_receipt(conformance, monkeypatch, 
     assert receipt["models"] == 1
     assert receipt["gnn-version"] == PINNED_VERSION
     assert len(downloads) == 1
-    assert downloads[0].endswith(conformance.EXEMPLAR_PATH)
-    assert conformance.load_pin()["revision"] in downloads[0]
+    url, timeout = downloads[0]
+    assert url.endswith(conformance.EXEMPLAR_PATH)
+    assert conformance.load_pin()["revision"] in url
+    assert timeout == conformance.DOWNLOAD_TIMEOUT_SECONDS
+    assert timeout > 0
+
+
+def test_short_exemplar_cannot_produce_a_passing_receipt(
+    conformance, monkeypatch, tmp_path, capsys
+):
+    calls = _install_fake_gnn(monkeypatch, True)
+    monkeypatch.setattr(conformance, "ROOT", tmp_path)
+    _patch_exemplar_download(conformance, monkeypatch, length=20)
+
+    with pytest.raises(SystemExit, match="received 11 bytes, expected 20"):
+        conformance.main()
+
+    assert calls == []
+    assert capsys.readouterr().out == ""
+
+
+def test_main_reports_exemplar_download_timeout(conformance, monkeypatch, tmp_path):
+    _install_fake_gnn(monkeypatch, True)
+    monkeypatch.setattr(conformance, "ROOT", tmp_path)
+
+    def urlopen(url, timeout=None):
+        raise TimeoutError("timed out")
+
+    request = types.SimpleNamespace(urlopen=urlopen)
+    monkeypatch.setattr(conformance, "urllib", types.SimpleNamespace(request=request))
+
+    with pytest.raises(SystemExit) as excinfo:
+        conformance.main()
+    message = str(excinfo.value)
+    assert "could not download pinned exemplar" in message
+    assert str(conformance.DOWNLOAD_TIMEOUT_SECONDS) in message
+    assert "timed out" in message
