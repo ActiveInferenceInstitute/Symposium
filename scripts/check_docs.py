@@ -36,15 +36,18 @@ HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 REFERENCE = re.compile(r"^[ ]{0,3}\[[^\]]+\]:[ \t]*(?:\n[ \t]*)?(<[^>]*>|\S+)", re.MULTILINE)
 ARM_HEADER = "| Arm | Status |"
 COVERAGE_CONFIG_REL = "pyproject.toml"
-# Match visible code before comments: docs can state the threshold in a command example.
+# Only backtick fences forbid their own marker in the info string. Use the
+# same opener to recognize a block and to stop an unfinished inline span.
+COVERAGE_FENCE = r" {0,3}(?:`{3,}[^`\n]*|~{3,}[^\n]*)$"
 COVERAGE_MARKUP = re.compile(
-    r"^ {0,3}(?P<fence>(?P<marker>`|~)(?P=marker){2,})[^\n]*\n"
+    rf"^(?={COVERAGE_FENCE})"
+    r" {0,3}(?P<fence>(?P<marker>`|~)(?P=marker){2,})[^\n]*\n"
     r".*?(?:^ {0,3}(?P=fence)(?P=marker)*[ \t]*$|\Z)"
     # Escapes outside code consume one punctuation mark. Inline code may
     # cross soft breaks, but cannot consume the start of a new block.
     r"|\\[\\`<]"
     r"|(?<!`)(?P<ticks>`+)(?!`)"
-    r"(?:[^\n]|\n(?![ \t]*\n| {0,3}(?:`{3}|~{3})))*?(?<!`)(?P=ticks)(?!`)"
+    rf"(?:[^\n]|\n(?![ \t]*\n|{COVERAGE_FENCE}))*?(?<!`)(?P=ticks)(?!`)"
     r"|(?P<comment><!--.*?(?:-->|\Z))",
     re.DOTALL | re.MULTILINE,
 )

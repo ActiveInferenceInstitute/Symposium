@@ -106,6 +106,7 @@ def test_coverage_threshold_ignores_commented_out_statement(docs_check, monkeypa
     [
         (r"\` <!-- The coverage regression gate is 90.01%. ` -->", False),
         ("`literal <!--\nmarker` The coverage regression gate is 90.01%.", True),
+        ("`literal <!--\n```marker` The coverage regression gate is 90.01%.", True),
         ("`orphan\n\n<!-- The coverage regression gate is 90.01%. ` -->", False),
     ],
 )
