@@ -101,6 +101,28 @@ def test_coverage_threshold_ignores_commented_out_statement(docs_check, monkeypa
     assert problems[0].startswith("README.md: missing coverage threshold statement")
 
 
+@pytest.mark.parametrize(
+    "text, visible",
+    [
+        (r"\` <!-- The coverage regression gate is 90.01%. ` -->", False),
+        ("`literal <!--\nmarker` The coverage regression gate is 90.01%.", True),
+        ("`orphan\n\n<!-- The coverage regression gate is 90.01%. ` -->", False),
+    ],
+)
+def test_threshold_visibility_with_inline_code(docs_check, monkeypatch, tmp_path, text, visible):
+    _write_fixture(tmp_path)
+    (tmp_path / "README.md").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(docs_check, "ROOT", tmp_path)
+
+    problems = docs_check.check_coverage_threshold()
+
+    if visible:
+        assert problems == []
+    else:
+        assert len(problems) == 1
+        assert problems[0].startswith("README.md: missing coverage threshold statement")
+
+
 def test_coverage_threshold_keeps_literal_comment_markers_in_fences(
     docs_check, monkeypatch, tmp_path
 ):
