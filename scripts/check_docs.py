@@ -36,6 +36,14 @@ HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 REFERENCE = re.compile(r"^[ ]{0,3}\[[^\]]+\]:[ \t]*(?:\n[ \t]*)?(<[^>]*>|\S+)", re.MULTILINE)
 ARM_HEADER = "| Arm | Status |"
 COVERAGE_CONFIG_REL = "pyproject.toml"
+# Match visible code before comments: docs can state the threshold in a command example.
+COVERAGE_MARKUP = re.compile(
+    r"^ {0,3}(?P<fence>(?P<marker>`|~)(?P=marker){2,})[^\n]*\n"
+    r".*?(?:^ {0,3}(?P=fence)(?P=marker)*[ \t]*$|\Z)"
+    r"|(?<!`)(?P<ticks>`+)(?!`)[^\n]*?(?<!`)(?P=ticks)(?!`)"
+    r"|(?P<comment><!--.*?(?:-->|\Z))",
+    re.DOTALL | re.MULTILINE,
+)
 # Current-threshold statements only; historical records and release notes are not
 # checked so their retained measurements remain unchanged.
 COVERAGE_STATEMENTS = {
@@ -52,9 +60,6 @@ COVERAGE_STATEMENTS = {
     "tests/README.md": [
         r"full suite with the ([0-9]+(?:\.[0-9]+)?)% coverage gate",
         r"a ([0-9]+(?:\.[0-9]+)?)%\s+regression floor",
-    ],
-    "TODO.md": [
-        r"`\./gate\.sh test` \(the full suite with the\s+([0-9]+(?:\.[0-9]+)?)% coverage gate\)",
     ],
 }
 
@@ -322,6 +327,7 @@ def check_coverage_threshold() -> list[str]:
         except OSError as exc:
             problems.append(f"cannot read {rel}: {exc}")
             continue
+        text = COVERAGE_MARKUP.sub(lambda match: "" if match["comment"] else match[0], text)
         for pattern in patterns:
             matches = re.findall(pattern, text)
             if not matches:

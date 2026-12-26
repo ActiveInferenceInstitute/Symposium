@@ -74,9 +74,13 @@ def download_exemplar(
     """Download the pinned exemplar with a bounded timeout and a clear failure."""
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
+            length = response.headers.get("Content-Length")
             with destination.open("wb") as handle:
                 shutil.copyfileobj(response, handle)
-    except (OSError, http.client.HTTPException) as exc:
+                received = handle.tell()
+            if length is not None and received != int(length):
+                raise OSError(f"received {received} bytes, expected {length}")
+    except (OSError, ValueError, http.client.HTTPException) as exc:
         raise SystemExit(
             f"could not download pinned exemplar {url} within {timeout:g}s: {exc}"
         ) from exc

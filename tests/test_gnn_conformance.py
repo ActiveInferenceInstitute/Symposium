@@ -11,6 +11,8 @@ import io
 import json
 import sys
 import types
+import urllib.response
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -93,14 +95,17 @@ def test_syntax_check_treats_text_as_content(conformance, monkeypatch, tmp_path)
 
 
 def _patch_exemplar_download(
-    conformance, monkeypatch: pytest.MonkeyPatch
+    conformance, monkeypatch: pytest.MonkeyPatch, *, length: int | None = None
 ) -> list[tuple[str, float | None]]:
     """Serve synthetic exemplar content in place of the network download."""
     downloads: list[tuple[str, float | None]] = []
 
     def urlopen(url, timeout=None):
         downloads.append((url, timeout))
-        return io.BytesIO(b"# exemplar\n")
+        headers = Message()
+        if length is not None:
+            headers["Content-Length"] = str(length)
+        return urllib.response.addinfourl(io.BytesIO(b"# exemplar\n"), headers, url)
 
     request = types.SimpleNamespace(urlopen=urlopen)
     monkeypatch.setattr(conformance, "urllib", types.SimpleNamespace(request=request))
@@ -141,6 +146,20 @@ def test_main_labels_pinned_exemplar_baseline_receipt(conformance, monkeypatch, 
     assert conformance.load_pin()["revision"] in url
     assert timeout == conformance.DOWNLOAD_TIMEOUT_SECONDS
     assert timeout > 0
+
+
+def test_short_exemplar_cannot_produce_a_passing_receipt(
+    conformance, monkeypatch, tmp_path, capsys
+):
+    calls = _install_fake_gnn(monkeypatch, True)
+    monkeypatch.setattr(conformance, "ROOT", tmp_path)
+    _patch_exemplar_download(conformance, monkeypatch, length=20)
+
+    with pytest.raises(SystemExit, match="received 11 bytes, expected 20"):
+        conformance.main()
+
+    assert calls == []
+    assert capsys.readouterr().out == ""
 
 
 def test_main_reports_exemplar_download_timeout(conformance, monkeypatch, tmp_path):
