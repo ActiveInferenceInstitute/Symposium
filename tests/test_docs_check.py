@@ -123,13 +123,14 @@ def test_threshold_visibility_with_inline_code(docs_check, monkeypatch, tmp_path
         assert problems[0].startswith("README.md: missing coverage threshold statement")
 
 
+@pytest.mark.parametrize("prefix", ["", "A paragraph with unmatched ticks ```\n"])
 def test_coverage_threshold_keeps_literal_comment_markers_in_fences(
-    docs_check, monkeypatch, tmp_path
+    docs_check, monkeypatch, tmp_path, prefix
 ):
     _write_fixture(tmp_path)
     (tmp_path / "tests" / "README.md").write_text(
         "<!--\n```bash\n./gate.sh test # full suite with the 80% coverage gate\n```\n-->\n"
-        "```bash\n"
+        f"{prefix}```bash\n"
         "printf '%s\\n' '<!--'\n"
         "./gate.sh test # full suite with the 90.01% coverage gate\n"
         "printf '%s\\n' '-->'\n"

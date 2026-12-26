@@ -40,10 +40,11 @@ COVERAGE_CONFIG_REL = "pyproject.toml"
 COVERAGE_MARKUP = re.compile(
     r"^ {0,3}(?P<fence>(?P<marker>`|~)(?P=marker){2,})[^\n]*\n"
     r".*?(?:^ {0,3}(?P=fence)(?P=marker)*[ \t]*$|\Z)"
-    # Escapes outside code consume one punctuation mark. Spans can cross a
-    # soft line break, but never the blank line between two paragraphs.
+    # Escapes outside code consume one punctuation mark. Inline code may
+    # cross soft breaks, but cannot consume the start of a new block.
     r"|\\[\\`<]"
-    r"|(?<!`)(?P<ticks>`+)(?!`)(?:[^\n]|\n(?![ \t]*\n))*?(?<!`)(?P=ticks)(?!`)"
+    r"|(?<!`)(?P<ticks>`+)(?!`)"
+    r"(?:[^\n]|\n(?![ \t]*\n| {0,3}(?:`{3}|~{3})))*?(?<!`)(?P=ticks)(?!`)"
     r"|(?P<comment><!--.*?(?:-->|\Z))",
     re.DOTALL | re.MULTILINE,
 )
