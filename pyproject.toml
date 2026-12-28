@@ -15,7 +15,7 @@ classifiers = [
 dependencies = [
     "pandas>=3.1.2",
     "numpy>=2.5.5",
-    "openai>=3.68.0",
+    "openai>=3.74.1",
     "python-dotenv>=1.0.0",
     "backoff>=2.0.0",
     "matplotlib>=3.7.0",
@@ -29,7 +29,7 @@ dependencies = [
     "icalendar>=7.3.3",
     "pytz>=2026.6",
     "pillow>=10.0.0",
-    "pypdf>=7.3.1,<8",
+    "pypdf>=7.4.2,<8",
 ]
 
 [project.optional-dependencies]
@@ -37,8 +37,8 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.11.0",
-    "ruff>=0.17.7",
-    "mypy>=2.4.1",
+    "ruff>=0.17.8",
+    "mypy>=2.5.0",
     "httpx>=0.29.0,<1",
 ]
 
