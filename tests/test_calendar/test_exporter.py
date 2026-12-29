@@ -273,9 +273,7 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
     def test_missing_csv_start_rejects_entire_calendar(self, exporter, tmp_path, start_column):
         csv = tmp_path / "schedule.csv"
         csv.write_text(
-            f"title,{start_column},duration_hours\n"
-            "Opening,2026-01-01T09:00:00Z,1\n"
-            "Workshop,,1.5\n",
+            f"title,{start_column},duration_hours\nOpening,2026-01-01T09:00:00Z,1\nWorkshop,,1.5\n",
             encoding="utf-8",
         )
         output = tmp_path / "schedule.ics"
