@@ -269,6 +269,21 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
             timedelta(hours=1),
         ]
 
+    @pytest.mark.parametrize("start_column", ["start_time", "datetime"])
+    def test_missing_csv_start_rejects_entire_calendar(self, exporter, tmp_path, start_column):
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            f"title,{start_column},duration_hours\n"
+            "Opening,2026-01-01T09:00:00Z,1\n"
+            "Workshop,,1.5\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"previous calendar\r\n")
+        assert not exporter.export_from_csv(csv, output)
+        assert output.read_bytes() == b"previous calendar\r\n"
+        assert set(tmp_path.iterdir()) == {csv, output}
+
     def test_bad_csv_duration_preserves_existing_file(self, exporter, tmp_path, caplog):
         csv = tmp_path / "schedule.csv"
         csv.write_text(

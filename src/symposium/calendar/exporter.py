@@ -348,7 +348,7 @@ class ScheduleExporter:
             # Load CSV data
             import pandas as pd
 
-            # Blank cells are optional. Values such as #N/A or NULL must
+            # Preserve blank optional fields. Values such as #N/A or NULL must
             # reach timestamp validation instead of silently becoming blank.
             df = pd.read_csv(csv_path, keep_default_na=False)
 
@@ -371,12 +371,13 @@ class ScheduleExporter:
                 }
                 events.append(event)
 
-            # Structure events properly
+            # Validate the entire input before replacing a published calendar.
             structured_events = []
             for event in events:
                 structured = self._structure_event(event)
-                if structured:
-                    structured_events.append(structured)
+                if structured is None:
+                    raise ValueError("CSV event is missing a required title or start_time")
+                structured_events.append(structured)
 
             if not structured_events:
                 logger.error("No valid events found in CSV data")
