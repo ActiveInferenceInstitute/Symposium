@@ -7,10 +7,13 @@ real-data tests (no mocks for the plotting pipeline).
 """
 
 import numpy as np
+import pandas as pd
 import pytest
+from matplotlib.axes import Axes
 from sklearn.decomposition import PCA
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from symposium.visualization.embeddings import DimensionReducer
 from symposium.visualization.pca_analysis import PCAAnalyzer
 
 
@@ -170,3 +173,62 @@ def test_false_variance_annotation_guard(tmp_path):
     out = tmp_path / "low_variance_scree.png"
     assert PCAAnalyzer().create_scree_plot(pca, out) is True
     assert out.exists()
+
+
+@pytest.mark.parametrize("limit", [0, 1, 3, 200])
+def test_top_features_include_every_fitted_component(pca_data, limit):
+    pca, _, vectorizer, _ = pca_data
+    ranked = DimensionReducer().get_top_features(vectorizer, pca, n_features=limit)
+    terms = vectorizer.get_feature_names_out()
+    assert len(ranked) == pca.n_components_
+    for i, component in enumerate(pca.components_, start=1):
+        indices = component.argsort()[::-1][:limit]
+        assert ranked[f"Component_{i}"] == list(terms[indices])
+
+
+def test_loading_signs_and_ranks_match_plot_and_csv(tmp_path, monkeypatch):
+    vectorizer = TfidfVectorizer().fit(["alpha beta gamma delta"])
+    pca = PCA(n_components=3)
+    pca.n_components_ = 3
+    pca.explained_variance_ratio_ = np.array([0.5, 0.3, 0.2])
+    pca.components_ = np.array(
+        [[-0.9, 0.0, 0.5, -0.1], [0.1, 0.8, 0.3, 0.0], [-0.2, -0.1, 0.0, -0.5]]
+    )
+    bars = []
+    original = Axes.barh
+
+    def record_bars(axis, names, values, *args, **kwargs):
+        bars.append(list(zip(names, values)))
+        return original(axis, names, values, *args, **kwargs)
+
+    monkeypatch.setattr(Axes, "barh", record_bars)
+    analyzer = PCAAnalyzer()
+    plot = tmp_path / "signed.png"
+    assert analyzer.create_loadings_plot(pca, vectorizer, plot, n_features=2)
+    assert plot.stat().st_size > 0
+    csv = tmp_path / "signed.csv"
+    assert analyzer.save_loadings_table(pca, vectorizer, csv, n_features=2)
+    table = pd.read_csv(csv)
+    assert not table.duplicated(["component", "feature"]).any()
+    assert len(table) == 7
+    assert (table.loc[table.loading_type == "positive", "loading"] > 0).all()
+    assert (table.loc[table.loading_type == "negative", "loading"] < 0).all()
+    assert (table.loading != 0).all()
+    assert len(bars) == 6
+    for i, component in enumerate(pca.components_):
+        for j, sign in enumerate(("positive", "negative")):
+            rows = table[(table.component_number == i + 1) & (table.loading_type == sign)]
+            assert rows["rank"].tolist() == list(range(1, len(rows) + 1))
+            assert list(zip(rows.feature, rows.loading)) == bars[2 * i + j]
+            signed = [x for x in component if (x > 0 if sign == "positive" else x < 0)]
+            assert rows.loading.tolist() == sorted(signed, reverse=sign == "positive")[:2]
+
+
+def test_zero_loadings_keep_readable_csv_headers(pca_data, tmp_path):
+    pca, _, vectorizer, _ = pca_data
+    pca.components_.fill(0)
+    csv = tmp_path / "empty.csv"
+    assert PCAAnalyzer().save_loadings_table(pca, vectorizer, csv)
+    table = pd.read_csv(csv)
+    assert table.empty
+    assert {"component", "feature", "rank", "loading", "loading_type"} <= set(table.columns)

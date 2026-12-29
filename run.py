@@ -592,7 +592,7 @@ class SymposiumRunner:
         try:
             if viz_type == "embeddings":
                 method = input("Reduction method (pca/lsa/tsne, default: pca): ").strip() or "pca"
-                visualize_embeddings(argparse.Namespace(**{**base, "method": method}))
+                success = visualize_embeddings(argparse.Namespace(**{**base, "method": method}))
             elif viz_type == "networks":
                 layout = (
                     input(
@@ -600,9 +600,9 @@ class SymposiumRunner:
                     ).strip()
                     or "spring"
                 )
-                visualize_networks(argparse.Namespace(**{**base, "layout": layout}))
+                success = visualize_networks(argparse.Namespace(**{**base, "layout": layout}))
             elif viz_type == "distributions":
-                visualize_distributions(argparse.Namespace(**base))
+                success = visualize_distributions(argparse.Namespace(**base))
             else:  # all
                 method = input("Embedding method (pca/lsa/tsne, default: pca): ").strip() or "pca"
                 layout = (
@@ -611,7 +611,13 @@ class SymposiumRunner:
                     ).strip()
                     or "spring"
                 )
-                visualize_all(argparse.Namespace(**{**base, "method": method, "layout": layout}))
+                success = visualize_all(
+                    argparse.Namespace(**{**base, "method": method, "layout": layout})
+                )
+
+            if not success:
+                print("❌ Some visualizations failed. See the log for missing outputs.")
+                return
 
             logger.info("Visualization completed successfully")
             print("✅ Visualization completed!")

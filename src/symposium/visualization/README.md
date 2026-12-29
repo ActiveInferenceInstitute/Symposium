@@ -81,6 +81,11 @@ results = pca_analyzer.create_comprehensive_pca_report(
 # Returns dict with success status of each visualization type
 ```
 
+`DimensionReducer.get_top_features(vectorizer, reducer, n_features=20)`
+returns an entry for every fitted component. The limit controls how many
+terms each entry contains. Terms are sorted by descending coefficient.
+The separate PCA plots and tables below rank each sign independently.
+
 ## PCA Analysis Features
 
 The new PCAAnalyzer provides seven types of visualizations:
@@ -89,7 +94,8 @@ The new PCAAnalyzer provides seven types of visualizations:
 Shows variance explained by each principal component with cumulative variance overlay.
 
 ### 2. Loadings Plot
-Displays top positive and negative feature loadings for each component, showing which terms contribute most to each dimension.
+Displays strictly positive and strictly negative loadings in separate panels.
+Zero loadings are omitted. A sign with no matching terms has no bars.
 
 ### 3. Biplot
 Combines document scores (scatter points) with feature loadings (arrows) to show relationships between documents and features.

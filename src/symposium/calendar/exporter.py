@@ -1,6 +1,7 @@
 """Calendar export functionality for symposium schedules."""
 
 import logging
+import math
 import os
 import uuid
 from datetime import datetime, timedelta
@@ -68,7 +69,7 @@ class ScheduleExporter:
 
         Returns:
             Structured event dictionary or None for missing required fields.
-            Invalid timestamps raise ValueError instead of publishing invented times.
+            Invalid timestamps or durations raise ValueError to prevent partial publication.
         """
         try:
             # Required fields validation
@@ -82,11 +83,15 @@ class ScheduleExporter:
 
             start_dt = self._parse_datetime(event["start_time"])
             end_time = event.get("end_time")
-            end_dt = (
-                self._parse_datetime(end_time)
-                if end_time
-                else start_dt + timedelta(hours=event.get("duration_hours", 1))
-            )
+            if end_time:
+                try:
+                    end_dt = self._parse_datetime(end_time)
+                    if end_dt <= start_dt:
+                        raise ValueError("expected a time after start_time")
+                except ValueError as exc:
+                    raise ValueError(f"Invalid end_time for {event['title']}: {exc}") from exc
+            else:
+                end_dt = self._end_from_duration(start_dt, event)
 
             # Structure the event
             structured = {
@@ -111,15 +116,39 @@ class ScheduleExporter:
             logger.error(f"Error structuring event {event.get('title', 'Unknown')}: {e}")
             return None
 
+    @staticmethod
+    def _end_from_duration(start: datetime, event: Dict[str, Any]) -> datetime:
+        """Default a missing duration to one hour and reject an invalid supplied value."""
+        value = event.get("duration_hours")
+        if (
+            value is None
+            or (isinstance(value, str) and not value.strip())
+            or (isinstance(value, float) and math.isnan(value))
+        ):
+            value = 1
+
+        try:
+            hours = float(value)
+            if isinstance(value, bool) or not math.isfinite(hours) or hours <= 0:
+                raise ValueError
+            end = start + timedelta(hours=hours)
+            if end <= start:
+                raise ValueError
+            return end
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise ValueError(
+                f"Invalid duration_hours for {event['title']}: expected a positive finite number"
+            ) from exc
+
     def _parse_datetime(self, time_str: str | datetime) -> datetime:
         """Preserve ISO instants; interpret naive values in the configured timezone."""
         try:
             dt = time_str if isinstance(time_str, datetime) else datetime.fromisoformat(time_str)
-        except (TypeError, ValueError) as exc:
+            if dt.tzinfo is None:
+                return self.timezone.localize(dt)
+            return dt.astimezone(self.timezone)
+        except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError(f"Invalid event datetime: {time_str!r}") from exc
-        if dt.tzinfo is None:
-            return self.timezone.localize(dt)
-        return dt.astimezone(self.timezone)
 
     def create_ics_calendar(
         self,
@@ -143,6 +172,8 @@ class ScheduleExporter:
         cal.add("calscale", "GREGORIAN")
         cal.add("method", "PUBLISH")
         cal.add("x-wr-calname", calendar_name)
+        if description:
+            cal.add("x-wr-caldesc", description)
         cal.add("x-wr-timezone", str(self.timezone))
 
         # Add events to calendar
@@ -319,16 +350,19 @@ class ScheduleExporter:
             # Convert to schedule format and structure events
             events = []
             for _, row in df.iterrows():
+                duration = row.get("duration_hours")
+                end_time = row.get("end_time")
                 event = {
                     "title": row.get("title", row.get("session", "Untitled")),
                     "start_time": row.get("start_time", row.get("datetime", "")),
+                    "end_time": None if pd.isna(end_time) else str(end_time).strip(),
                     "description": row.get("description", row.get("abstract", "")),
                     "location": row.get("location", row.get("venue", "")),
                     "speakers": [
                         s.strip() for s in str(row.get("speakers", "")).split(",") if s.strip()
                     ],
                     "category": row.get("category", row.get("type", "General")),
-                    "duration_hours": row.get("duration_hours", 1),
+                    "duration_hours": None if pd.isna(duration) else duration,
                 }
                 events.append(event)
 

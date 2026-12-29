@@ -30,6 +30,7 @@ Data visualization and plotting commands:
 - `visualize embeddings` - Create embedding plots
 - `visualize networks` - Create similarity networks
 - `visualize distributions` - Create statistical plots
+- `visualize all` - Run the visualization stages and include applicable PCA reports
 
 ## Usage
 
@@ -111,13 +112,31 @@ symposium generate projects [OPTIONS]
 symposium visualize embeddings [OPTIONS]
 symposium visualize networks [OPTIONS]
 symposium visualize distributions [OPTIONS]
+symposium visualize all [OPTIONS]
 ```
+
+The command exits with status 1 when a requested plot or report fails. Check
+the log for failed output names. `all` continues independent stages and skips
+participant PCA when there are no `people/*/*.md` inputs. Successful files
+remain available after a partial failure.
+
+The scatter title and filename identify the fitted method and the two or
+three components shown. A 50-component PCA fit produces `embedding_pca_3d.png`.
+A single fitted dimension cannot produce a scatter. The embeddings command
+still attempts the word cloud and term-frequency chart and exits with status 1.
+
+If UMAP is unavailable or Isomap fails, the reducer falls back to PCA.
+Both `embeddings` and `all` mark the fallback in the title and filename.
+For example, a two-dimensional UMAP request that falls back to PCA produces
+`embedding_pca_fallback_for_umap_2d.png`. This keeps it separate from a direct
+PCA fit. The `all` command produces the full embedding PCA report when PCA is
+the selected method, including the default.
 
 **Options**:
 - `--input-dir`: Directory containing markdown files
 - `--output-dir`: Output directory for plots
-- `--method`: Dimension reduction method (pca, lsa, tsne)
-- `--n-components`: Number of components (2, 3)
+- `--method` selects pca, lsa, tsne, umap, isomap, nmf or lda.
+- `--n-components` controls the requested reduction size. The combined PCA report requests at least 50 components when available.
 - `--threshold`: Similarity threshold for networks
 - `--layout`: Network layout (spring, circular, kamada_kawai)
 

@@ -1,5 +1,6 @@
 """Real tests for DistributionPlotter statistical visualization paths."""
 
+from matplotlib.axes import Axes
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from symposium.visualization.distributions import DistributionPlotter
@@ -44,10 +45,29 @@ def test_plot_tfidf_distribution_single_document(tmp_path):
     assert out.exists()
 
 
-def test_plot_category_comparison(tmp_path):
+def test_plot_category_comparison(tmp_path, monkeypatch):
+    # Exercise the real renderer through a signature without tick_labels (3.7/3.8).
+    original = Axes.boxplot
+    boxes = []
+
+    def boxplot(axis, data):
+        boxes.append((axis, data))
+        return original(axis, data)
+
+    monkeypatch.setattr(Axes, "boxplot", boxplot)
     out = tmp_path / "cat.png"
     assert (
         DistributionPlotter().plot_category_comparison(_docs(), ["a", "b", "b", "a"], "Cats", out)
         is True
     )
     assert out.exists()
+    [(axis, groups)] = boxes
+    assert list(axis.get_xticks()) == [1, 2]
+    labels = [tick.get_text() for tick in axis.get_xticklabels()]
+    assert sorted(labels) == ["a", "b"]
+    assert {label: list(group) for label, group in zip(labels, groups)} == {
+        label: [
+            len(text.split()) for text, key in zip(_docs(), ["a", "b", "b", "a"]) if key == label
+        ]
+        for label in ("a", "b")
+    }

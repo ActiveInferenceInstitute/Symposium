@@ -28,6 +28,14 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 logger = logging.getLogger(__name__)
 
 
+def _signed_loading_indices(loadings: np.ndarray, n_features: int) -> tuple[np.ndarray, np.ndarray]:
+    """Rank strictly positive and strictly negative loadings independently."""
+    limit = max(0, n_features)
+    order = loadings.argsort()
+    ordered = loadings[order]
+    return order[ordered > 0][::-1][:limit], order[ordered < 0][:limit]
+
+
 class PCAAnalyzer:
     """Comprehensive PCA analysis and visualization toolkit."""
 
@@ -146,7 +154,7 @@ class PCAAnalyzer:
             vectorizer: Fitted TF-IDF vectorizer
             output_path: Output file path
             n_components: Number of components to display
-            n_features: Number of top features per component
+            n_features: Maximum features per sign and component
             title: Plot title
 
         Returns:
@@ -165,8 +173,7 @@ class PCAAnalyzer:
                 loadings = pca.components_[i]
 
                 # Top positive and negative loadings
-                top_pos_idx = loadings.argsort()[-n_features:][::-1]
-                top_neg_idx = loadings.argsort()[:n_features]
+                top_pos_idx, top_neg_idx = _signed_loading_indices(loadings, n_features)
 
                 # Positive loadings subplot
                 ax_pos = fig.add_subplot(gs[i, 0])
@@ -525,7 +532,7 @@ class PCAAnalyzer:
             vectorizer: Fitted TF-IDF vectorizer
             output_path: Output file path (CSV)
             n_components: Number of components to save
-            n_features: Number of top features per component
+            n_features: Maximum features per sign and component
 
         Returns:
             Success status
@@ -539,38 +546,35 @@ class PCAAnalyzer:
 
             for i in range(n_comp):
                 loadings = pca.components_[i]
-                top_pos_idx = loadings.argsort()[-n_features:][::-1]
-                top_neg_idx = loadings.argsort()[:n_features]
+                top_pos_idx, top_neg_idx = _signed_loading_indices(loadings, n_features)
 
-                # Positive loadings
-                for idx in top_pos_idx:
-                    loadings_data.append(
-                        {
-                            "component": f"PC{i + 1}",
-                            "component_number": i + 1,
-                            "variance_explained": pca.explained_variance_ratio_[i],
-                            "feature": feature_names[idx],
-                            "loading": loadings[idx],
-                            "loading_type": "positive",
-                            "rank": list(top_pos_idx).index(idx) + 1,
-                        }
-                    )
+                for sign, indices in (("positive", top_pos_idx), ("negative", top_neg_idx)):
+                    for rank, idx in enumerate(indices, start=1):
+                        loadings_data.append(
+                            {
+                                "component": f"PC{i + 1}",
+                                "component_number": i + 1,
+                                "variance_explained": pca.explained_variance_ratio_[i],
+                                "feature": feature_names[idx],
+                                "loading": loadings[idx],
+                                "loading_type": sign,
+                                "rank": rank,
+                            }
+                        )
 
-                # Negative loadings
-                for idx in top_neg_idx:
-                    loadings_data.append(
-                        {
-                            "component": f"PC{i + 1}",
-                            "component_number": i + 1,
-                            "variance_explained": pca.explained_variance_ratio_[i],
-                            "feature": feature_names[idx],
-                            "loading": loadings[idx],
-                            "loading_type": "negative",
-                            "rank": list(top_neg_idx).index(idx) + 1,
-                        }
-                    )
-
-            loadings_df = pd.DataFrame(loadings_data)
+            # Even a component set with no nonzero loadings has a readable schema.
+            loadings_df = pd.DataFrame(
+                loadings_data,
+                columns=[
+                    "component",
+                    "component_number",
+                    "variance_explained",
+                    "feature",
+                    "loading",
+                    "loading_type",
+                    "rank",
+                ],
+            )
 
             output_path.parent.mkdir(parents=True, exist_ok=True)
             loadings_df.to_csv(output_path, index=False)
@@ -737,6 +741,6 @@ class PCAAnalyzer:
         # Summary report
         successful = sum(results.values())
         total = len(results)
-        logger.info(f"PCA analysis report complete: {successful}/{total} visualizations created")
+        logger.info(f"PCA analysis report: {successful}/{total} visualizations created")
 
         return results

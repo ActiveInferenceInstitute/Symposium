@@ -35,6 +35,17 @@ exporter.export_symposium_schedule(
 explicit offsets preserve their instant; naive values use the configured timezone.
 Invalid supplied timestamps raise `ValueError` instead of becoming the current time.
 
+For both CSV rows and schedule records, an explicit `end_time` takes precedence
+over `duration_hours`. It must describe an instant after `start_time`. If the
+end is missing or the CSV cell is blank, the exporter uses the duration.
+Positive finite hours, including fractions, are valid. An omitted duration,
+a blank cell, whitespace, `None` or a missing numeric value defaults to one
+hour. An invalid end or an invalid duration used to calculate the end produces
+an event-specific error and stops the export before it can replace the calendar.
+
+A nonempty calendar `description` is serialized as `X-WR-CALDESC` on
+`VCALENDAR`. Each event retains its own `DESCRIPTION`.
+
 Calendar serialization completes before publication. The exporter writes, flushes,
 syncs and closes its own same-directory temporary file before atomic replacement.
 A failed publication preserves an existing destination and cleans only that
