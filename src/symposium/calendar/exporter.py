@@ -198,11 +198,14 @@ class ScheduleExporter:
         # Basic event properties
         event.add("uid", event_data["uid"])
         event.add("summary", event_data["title"])
-        event.add("dtstart", event_data["start_time"])
-        event.add("dtend", event_data["end_time"])
-        event.add("dtstamp", datetime.now(self.timezone))
-        event.add("created", datetime.now(self.timezone))
-        event.add("last-modified", datetime.now(self.timezone))
+        # A local time with TZID cannot distinguish the two instants in
+        # a repeated clock hour. UTC preserves the offset chosen by the author.
+        event.add("dtstart", event_data["start_time"].astimezone(pytz.UTC))
+        event.add("dtend", event_data["end_time"].astimezone(pytz.UTC))
+        now = datetime.now(pytz.UTC)
+        event.add("dtstamp", now)
+        event.add("created", now)
+        event.add("last-modified", now)
 
         # Optional properties
         if event_data["description"]:
@@ -345,7 +348,9 @@ class ScheduleExporter:
             # Load CSV data
             import pandas as pd
 
-            df = pd.read_csv(csv_path)
+            # Blank cells are optional. Values such as #N/A or NULL must
+            # reach timestamp validation instead of silently becoming blank.
+            df = pd.read_csv(csv_path, keep_default_na=False)
 
             # Convert to schedule format and structure events
             events = []

@@ -283,6 +283,21 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
         assert "Invalid duration_hours for Workshop" in caplog.text
         assert output.read_bytes() == b"existing"
 
+    def test_csv_repeated_hour_preserves_both_instants(self, tmp_path):
+        exporter = ScheduleExporter({"timezone": "America/New_York"})
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            "title,start_time,end_time,duration_hours\n"
+            "Workshop,2026-11-01T01:30:00-04:00,2026-11-01T01:30:00-05:00,\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        assert exporter.export_from_csv(csv, output)
+        calendar = icalendar.Calendar.from_ical(output.read_bytes())
+        (event,) = calendar.walk("VEVENT")
+        assert event.decoded("DTSTART") == datetime(2026, 11, 1, 5, 30, tzinfo=timezone.utc)
+        assert event.decoded("DTEND") == datetime(2026, 11, 1, 6, 30, tzinfo=timezone.utc)
+
     def test_csv_explicit_end_precedes_duration(self, exporter, tmp_path):
         csv = tmp_path / "schedule.csv"
         csv.write_text(
@@ -307,6 +322,9 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
         "end_time",
         [
             "not-a-timestamp",
+            "#N/A",
+            "NULL",
+            "None",
             "2026-01-01T10:00:00Z",
             "2026-01-01T10:30:00+01:00",
             "9999-12-31T23:59:59-01:00",
