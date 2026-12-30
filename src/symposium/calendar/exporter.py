@@ -17,9 +17,15 @@ logger = logging.getLogger(__name__)
 
 def _ics_interval(start: datetime, end: datetime) -> tuple[datetime, datetime]:
     """Check the UTC seconds that the iCalendar writer will actually publish."""
+
+    def utc_second(value: datetime) -> datetime:
+        # Datetime subclasses can retain nanoseconds when microsecond is set to zero.
+        dt = value.astimezone(pytz.UTC)
+        return datetime(dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second, tzinfo=pytz.UTC)
+
     try:
-        first = start.astimezone(pytz.UTC).replace(microsecond=0)
-        last = end.astimezone(pytz.UTC).replace(microsecond=0)
+        first = utc_second(start)
+        last = utc_second(end)
     except OverflowError as exc:
         raise ValueError("timestamp outside the UTC calendar range") from exc
     if last <= first:

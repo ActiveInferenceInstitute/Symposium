@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import icalendar
+import pandas as pd
 import pytest
 
 import symposium.calendar.exporter as exporter_module
@@ -398,6 +399,30 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
         (entry,) = icalendar.Calendar.from_ical(output.read_bytes()).walk("VEVENT")
         assert entry.decoded("DTSTART") == datetime(2026, 1, 1, 9, tzinfo=timezone.utc)
         assert entry.decoded("DTEND") - entry.decoded("DTSTART") == timedelta(seconds=1)
+
+    @pytest.mark.parametrize(
+        "end",
+        ["09:00:00.100000002", "09:00:00.900000002", "09:00:00.999999999"],
+    )
+    def test_timestamp_nanoseconds_cannot_order_identical_seconds(self, exporter, end):
+        event = {
+            "title": "Demo",
+            "start_time": pd.Timestamp("2026-01-01T09:00:00.900000001Z"),
+            "end_time": pd.Timestamp(f"2026-01-01T{end}Z"),
+        }
+        with pytest.raises(ValueError, match="Invalid end_time for Demo"):
+            exporter.parse_schedule_data(event)
+
+    def test_timestamp_subclass_publishes_whole_utc_seconds(self, exporter):
+        event = {
+            "title": "Demo",
+            "start_time": pd.Timestamp("2026-01-01T09:00:00.999999999Z"),
+            "end_time": pd.Timestamp("2026-01-01T10:00:01.000000001+01:00"),
+        }
+        calendar = exporter.create_ics_calendar(exporter.parse_schedule_data(event))
+        (entry,) = icalendar.Calendar.from_ical(calendar.to_ical()).walk("VEVENT")
+        assert entry.decoded("DTSTART") == datetime(2026, 1, 1, 9, tzinfo=timezone.utc)
+        assert entry.decoded("DTEND") == datetime(2026, 1, 1, 9, 0, 1, tzinfo=timezone.utc)
 
     def test_structured_event_cannot_publish_an_empty_interval(self, exporter):
         event = exporter.parse_schedule_data(
