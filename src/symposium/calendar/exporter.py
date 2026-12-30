@@ -83,7 +83,7 @@ class ScheduleExporter:
 
             start_dt = self._parse_datetime(event["start_time"])
             end_time = event.get("end_time")
-            if end_time:
+            if end_time is not None and not (isinstance(end_time, str) and not end_time.strip()):
                 try:
                     end_dt = self._parse_datetime(end_time)
                     if end_dt <= start_dt:

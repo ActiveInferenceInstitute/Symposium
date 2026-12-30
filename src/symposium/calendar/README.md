@@ -37,7 +37,8 @@ Invalid supplied timestamps raise `ValueError` instead of becoming the current t
 
 For both CSV rows and schedule records, an explicit `end_time` takes precedence
 over `duration_hours`. It must describe an instant after `start_time`. If the
-end is missing or the CSV cell is blank, the exporter uses the duration.
+end is omitted, None or a blank string, the exporter uses the duration.
+An explicit zero or false value is invalid and stops the export.
 Positive finite hours, including fractions, are valid. An omitted duration,
 a blank cell, whitespace, `None` or a missing numeric value defaults to one
 hour. An invalid end or an invalid duration used to calculate the end produces

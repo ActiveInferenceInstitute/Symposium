@@ -358,6 +358,31 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
         assert output.read_bytes() == b"previous calendar\r\n"
         assert set(tmp_path.iterdir()) == {csv, output}
 
+    @pytest.mark.parametrize("end", [False, 0, [], {}])
+    def test_invalid_explicit_end_preserves_calendar(self, exporter, tmp_path, end):
+        valid = {"title": "Opening", "start_time": "2026-01-01T09:00:00Z"}
+        bad = {**valid, "title": "Workshop", "end_time": end, "duration_hours": 1.5}
+        report = exporter.validate_schedule([valid, bad])
+        assert report["valid_events"] == 1
+        assert len(report["errors"]) == 1
+        assert "Invalid end_time for Workshop" in report["errors"][0]
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"existing")
+        assert not exporter.export_symposium_schedule([valid, bad], output)
+        assert output.read_bytes() == b"existing"
+        assert set(tmp_path.iterdir()) == {output}
+
+    @pytest.mark.parametrize("end", [None, "", "   "])
+    def test_blank_end_uses_duration(self, exporter, end):
+        event = {
+            "title": "Workshop",
+            "start_time": "2026-01-01T09:00:00Z",
+            "end_time": end,
+            "duration_hours": 1.5,
+        }
+        structured = exporter.parse_schedule_data(event)[0]
+        assert structured["end_time"] - structured["start_time"] == timedelta(minutes=90)
+
     @pytest.mark.parametrize("duration", [None, "", "  ", float("nan")])
     def test_missing_duration_defaults_to_one_hour(self, exporter, duration):
         event = {
