@@ -15,6 +15,18 @@ from icalendar import Calendar, Event
 logger = logging.getLogger(__name__)
 
 
+def _ics_interval(start: datetime, end: datetime) -> tuple[datetime, datetime]:
+    """Check the UTC seconds that the iCalendar writer will actually publish."""
+    try:
+        first = start.astimezone(pytz.UTC).replace(microsecond=0)
+        last = end.astimezone(pytz.UTC).replace(microsecond=0)
+    except OverflowError as exc:
+        raise ValueError("timestamp outside the UTC calendar range") from exc
+    if last <= first:
+        raise ValueError("expected a time after start_time at whole-second precision")
+    return first, last
+
+
 class ScheduleExporter:
     """Exporter for symposium schedules to calendar formats."""
 
@@ -86,8 +98,7 @@ class ScheduleExporter:
             if end_time is not None and not (isinstance(end_time, str) and not end_time.strip()):
                 try:
                     end_dt = self._parse_datetime(end_time)
-                    if end_dt <= start_dt:
-                        raise ValueError("expected a time after start_time")
+                    _ics_interval(start_dt, end_dt)
                 except ValueError as exc:
                     raise ValueError(f"Invalid end_time for {event['title']}: {exc}") from exc
             else:
@@ -132,12 +143,12 @@ class ScheduleExporter:
             if isinstance(value, bool) or not math.isfinite(hours) or hours <= 0:
                 raise ValueError
             end = start + timedelta(hours=hours)
-            if end <= start:
-                raise ValueError
+            _ics_interval(start, end)
             return end
         except (ValueError, TypeError, OverflowError) as exc:
             raise ValueError(
-                f"Invalid duration_hours for {event['title']}: expected a positive finite number"
+                f"Invalid duration_hours for {event['title']}: expected a positive finite duration "
+                "that advances the calendar by at least one displayed second"
             ) from exc
 
     def _parse_datetime(self, time_str: str | datetime) -> datetime:
@@ -200,8 +211,9 @@ class ScheduleExporter:
         event.add("summary", event_data["title"])
         # A local time with TZID cannot distinguish the two instants in
         # a repeated clock hour. UTC preserves the offset chosen by the author.
-        event.add("dtstart", event_data["start_time"].astimezone(pytz.UTC))
-        event.add("dtend", event_data["end_time"].astimezone(pytz.UTC))
+        start, end = _ics_interval(event_data["start_time"], event_data["end_time"])
+        event.add("dtstart", start)
+        event.add("dtend", end)
         now = datetime.now(pytz.UTC)
         event.add("dtstamp", now)
         event.add("created", now)

@@ -372,6 +372,41 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
         assert output.read_bytes() == b"existing"
         assert set(tmp_path.iterdir()) == {output}
 
+    @pytest.mark.parametrize(
+        "timing",
+        [{"end_time": "2026-01-01T10:00:00.900+01:00"}, {"duration_hours": 0.5 / 3600}],
+    )
+    def test_same_calendar_second_preserves_existing_file(self, exporter, tmp_path, timing):
+        event = {"title": "Demo", "start_time": "2026-01-01T09:00:00.100Z", **timing}
+        report = exporter.validate_schedule([event])
+        assert report["valid_events"] == 0
+        assert f"Invalid {next(iter(timing))} for Demo" in report["errors"][0]
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"existing")
+        assert not exporter.export_symposium_schedule([event], output)
+        assert output.read_bytes() == b"existing"
+        assert set(tmp_path.iterdir()) == {output}
+
+    @pytest.mark.parametrize(
+        "timing",
+        [{"end_time": "2026-01-01T10:00:01.100+01:00"}, {"duration_hours": 0.2 / 3600}],
+    )
+    def test_subsecond_interval_crossing_second_round_trips(self, exporter, tmp_path, timing):
+        event = {"title": "Demo", "start_time": "2026-01-01T09:00:00.900Z", **timing}
+        output = tmp_path / "schedule.ics"
+        assert exporter.export_symposium_schedule([event], output)
+        (entry,) = icalendar.Calendar.from_ical(output.read_bytes()).walk("VEVENT")
+        assert entry.decoded("DTSTART") == datetime(2026, 1, 1, 9, tzinfo=timezone.utc)
+        assert entry.decoded("DTEND") - entry.decoded("DTSTART") == timedelta(seconds=1)
+
+    def test_structured_event_cannot_publish_an_empty_interval(self, exporter):
+        event = exporter.parse_schedule_data(
+            {"title": "Demo", "start_time": "2026-01-01T09:00:00.100Z"}
+        )[0]
+        event["end_time"] = event["start_time"] + timedelta(milliseconds=100)
+        with pytest.raises(ValueError, match="whole-second precision"):
+            exporter.create_ics_calendar([event])
+
     @pytest.mark.parametrize("end", [None, "", "   "])
     def test_blank_end_uses_duration(self, exporter, end):
         event = {

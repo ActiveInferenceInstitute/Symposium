@@ -39,7 +39,11 @@ For both CSV rows and schedule records, an explicit `end_time` takes precedence
 over `duration_hours`. It must describe an instant after `start_time`. If the
 end is omitted, None or a blank string, the exporter uses the duration.
 An explicit zero or false value is invalid and stops the export.
-Positive finite hours, including fractions, are valid. An omitted duration,
+Durations must be positive and finite. The calendar stores UTC times in
+whole seconds. Both explicit and calculated ends must still follow the start
+after dropping fractional seconds. For example, 09:00:00.9 to 09:00:01.1
+is valid. An interval from 09:00:00.1 to 09:00:00.9 would produce a
+zero-length event and is rejected. An omitted duration,
 a blank cell, whitespace, `None` or a missing numeric value defaults to one
 hour. An invalid end or an invalid duration used to calculate the end produces
 an event-specific error and stops the export before it can replace the calendar.
