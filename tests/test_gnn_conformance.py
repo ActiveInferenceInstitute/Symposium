@@ -9,6 +9,8 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import sys
 import types
 import urllib.response
@@ -25,7 +27,8 @@ PINNED_VERSION = json.loads((ROOT / ".github" / "gnn-pin.json").read_text(encodi
 
 
 @pytest.fixture
-def conformance():
+def conformance(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("GNN_TAG_STORE", raising=False)
     spec = importlib.util.spec_from_file_location("gnn_conformance_under_test", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -178,3 +181,93 @@ def test_main_reports_exemplar_download_timeout(conformance, monkeypatch, tmp_pa
     assert "could not download pinned exemplar" in message
     assert str(conformance.DOWNLOAD_TIMEOUT_SECONDS) in message
     assert "timed out" in message
+
+
+@pytest.fixture
+def tagged_pin(conformance, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, str]:
+    """A local release with a conflicting checkout and Git replacement blob."""
+    store = tmp_path / "upstream"
+    store.mkdir()
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", *args],
+            cwd=store,
+            env={
+                "PATH": os.environ["PATH"],
+                "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_CONFIG_NOSYSTEM": "1",
+            },
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=15,
+        ).stdout.strip()
+
+    pin = conformance.load_pin()
+    model = store / conformance.EXEMPLAR_PATH
+    model.parent.mkdir(parents=True)
+    model.write_bytes(b"# committed\r\n")
+    git("init", "--quiet", "--template=", "--object-format=sha1")
+    git("add", "--", conformance.EXEMPLAR_PATH)
+    git("commit", "-qm", "exemplar")
+    git("tag", "-a", "-m", "release", pin["tag"])
+    pin["revision"] = git("rev-parse", "HEAD")
+    blob = git("rev-parse", f"HEAD:{conformance.EXEMPLAR_PATH}")
+    model.write_bytes(b"# substituted\n")
+    git("replace", blob, git("hash-object", "-w", conformance.EXEMPLAR_PATH))
+    monkeypatch.setenv("GNN_TAG_STORE", str(store))
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "unrelated"))
+    return pin
+
+
+def test_store_reads_only_tagged_bytes(conformance, monkeypatch, tmp_path, tagged_pin, capsys):
+    calls = _install_fake_gnn(monkeypatch, True)
+    downloads = _patch_exemplar_download(conformance, monkeypatch)
+    monkeypatch.setattr(conformance, "ROOT", tmp_path)
+    monkeypatch.setattr(conformance, "load_pin", lambda: tagged_pin)
+
+    def parse(path: Path) -> types.SimpleNamespace:
+        assert path.read_bytes() == b"# committed\r\n"
+        return types.SimpleNamespace(parse_errors=[])
+
+    monkeypatch.setattr(sys.modules["gnn.parsers.basic"], "parse_gnn_formal", parse)
+    assert conformance.main() == 0
+    assert calls == [{"is_content": True}]
+    assert downloads == []
+    receipt = json.loads(capsys.readouterr().out)
+    assert (receipt["source"], receipt["models"]) == ("pinned-exemplar", 1)
+
+
+def test_stale_tag_never_downloads(conformance, monkeypatch, tmp_path, tagged_pin, capsys):
+    calls = _install_fake_gnn(monkeypatch, True)
+    downloads = _patch_exemplar_download(conformance, monkeypatch)
+    monkeypatch.setattr(conformance, "ROOT", tmp_path)
+    monkeypatch.setattr(conformance, "load_pin", lambda: {**tagged_pin, "revision": "0" * 40})
+    with pytest.raises(SystemExit, match="does not resolve"):
+        conformance.main()
+    assert calls == downloads == []
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("store", ["", "relative/path", None])
+def test_invalid_store_never_downloads(conformance, monkeypatch, tmp_path, store):
+    _install_fake_gnn(monkeypatch, True)
+    downloads = _patch_exemplar_download(conformance, monkeypatch)
+    monkeypatch.setattr(conformance, "ROOT", tmp_path)
+    monkeypatch.setenv("GNN_TAG_STORE", str(tmp_path) if store is None else store)
+    with pytest.raises(SystemExit, match="GNN_TAG_STORE"):
+        conformance.main()
+    assert downloads == []
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("repository", "other/fork"), ("revision", "HEAD"), ("tag", "v1^{}")]
+)
+def test_offline_rejects_invalid_pin(conformance, monkeypatch, tmp_path, field, value):
+    monkeypatch.setenv("GNN_TAG_STORE", str(tmp_path))
+    path = tmp_path / "pin.json"
+    path.write_text(json.dumps({**conformance.load_pin(), field: value}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="GNN_TAG_STORE"):
+        conformance.load_pin(path)
