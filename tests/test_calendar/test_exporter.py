@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import icalendar
+import pandas as pd
 import pytest
 
 import symposium.calendar.exporter as exporter_module
@@ -177,6 +178,7 @@ class TestScheduleExporter:
         assert isinstance(cal, icalendar.Calendar)
         assert cal["prodid"] == f"-//Symposium Calendar//{calendar_name}//EN"
         assert cal["x-wr-calname"] == calendar_name
+        assert cal["x-wr-caldesc"] == description
 
         # Check that events were added
         components = cal.subcomponents
@@ -245,6 +247,236 @@ Event 2,2025-06-15 10:00:00,Second event,Room B,Session
 
         assert success
         assert output_path.exists()
+
+    def test_mixed_csv_durations_and_calendar_description(self, exporter, tmp_path):
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            "title,start_time,duration_hours,description\n"
+            "Opening,2026-01-01T09:00:00Z,,Event details\n"
+            "Workshop,2026-01-01T10:00:00Z,1.5,Workshop details\n"
+            "Closing,2026-01-01T12:00:00Z,  ,Closing details\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        description = "Full schedule, including workshops"
+        assert exporter.export_from_csv(csv, output, description=description)
+        calendar = icalendar.Calendar.from_ical(output.read_bytes())
+        events = calendar.walk("VEVENT")
+        assert str(calendar["X-WR-CALDESC"]) == description
+        assert str(events[0]["DESCRIPTION"]) == "Event details"
+        assert [event.decoded("DTEND") - event.decoded("DTSTART") for event in events] == [
+            timedelta(hours=1),
+            timedelta(minutes=90),
+            timedelta(hours=1),
+        ]
+
+    @pytest.mark.parametrize("start_column", ["start_time", "datetime"])
+    def test_missing_csv_start_rejects_entire_calendar(self, exporter, tmp_path, start_column):
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            f"title,{start_column},duration_hours\nOpening,2026-01-01T09:00:00Z,1\nWorkshop,,1.5\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"previous calendar\r\n")
+        assert not exporter.export_from_csv(csv, output)
+        assert output.read_bytes() == b"previous calendar\r\n"
+        assert set(tmp_path.iterdir()) == {csv, output}
+
+    def test_bad_csv_duration_preserves_existing_file(self, exporter, tmp_path, caplog):
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            "title,start_time,duration_hours\n"
+            "Opening,2026-01-01T09:00:00Z,\n"
+            "Workshop,2026-01-01T10:00:00Z,invalid\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"existing")
+        assert not exporter.export_from_csv(csv, output)
+        assert "Invalid duration_hours for Workshop" in caplog.text
+        assert output.read_bytes() == b"existing"
+
+    def test_csv_repeated_hour_preserves_both_instants(self, tmp_path):
+        exporter = ScheduleExporter({"timezone": "America/New_York"})
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            "title,start_time,end_time,duration_hours\n"
+            "Workshop,2026-11-01T01:30:00-04:00,2026-11-01T01:30:00-05:00,\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        assert exporter.export_from_csv(csv, output)
+        calendar = icalendar.Calendar.from_ical(output.read_bytes())
+        (event,) = calendar.walk("VEVENT")
+        assert event.decoded("DTSTART") == datetime(2026, 11, 1, 5, 30, tzinfo=timezone.utc)
+        assert event.decoded("DTEND") == datetime(2026, 11, 1, 6, 30, tzinfo=timezone.utc)
+
+    def test_csv_explicit_end_precedes_duration(self, exporter, tmp_path):
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            "title,start_time,end_time,duration_hours\n"
+            "Opening,2026-01-01T09:00:00Z,2026-01-01T09:15:00Z,\n"
+            "Talk,2026-01-01T09:15:00Z, 2026-01-01T10:45:00+01:00 ,invalid\n"
+            "Workshop,2026-01-01T10:00:00Z,,1.5\n"
+            "Closing,2026-01-01T12:00:00Z,   ,\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        assert exporter.export_from_csv(csv, output)
+        calendar = icalendar.Calendar.from_ical(output.read_bytes())
+        assert [event.decoded("DTEND") for event in calendar.walk("VEVENT")] == [
+            datetime(2026, 1, 1, 9, 15, tzinfo=timezone.utc),
+            datetime(2026, 1, 1, 9, 45, tzinfo=timezone.utc),
+            datetime(2026, 1, 1, 11, 30, tzinfo=timezone.utc),
+            datetime(2026, 1, 1, 13, 0, tzinfo=timezone.utc),
+        ]
+
+    @pytest.mark.parametrize(
+        "end_time",
+        [
+            "not-a-timestamp",
+            "#N/A",
+            "NULL",
+            "None",
+            "2026-01-01T10:00:00Z",
+            "2026-01-01T10:30:00+01:00",
+            "9999-12-31T23:59:59-01:00",
+        ],
+    )
+    def test_bad_csv_end_preserves_existing_file(self, exporter, tmp_path, caplog, end_time):
+        csv = tmp_path / "schedule.csv"
+        csv.write_text(
+            "title,start_time,end_time,duration_hours\n"
+            "Opening,2026-01-01T09:00:00Z,,\n"
+            f"Workshop,2026-01-01T10:00:00Z,{end_time},1.5\n",
+            encoding="utf-8",
+        )
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"previous calendar\r\n")
+        assert not exporter.export_from_csv(csv, output)
+        assert "Invalid end_time for Workshop" in caplog.text
+        assert output.read_bytes() == b"previous calendar\r\n"
+        assert set(tmp_path.iterdir()) == {csv, output}
+
+    @pytest.mark.parametrize("end", [False, 0, [], {}])
+    def test_invalid_explicit_end_preserves_calendar(self, exporter, tmp_path, end):
+        valid = {"title": "Opening", "start_time": "2026-01-01T09:00:00Z"}
+        bad = {**valid, "title": "Workshop", "end_time": end, "duration_hours": 1.5}
+        report = exporter.validate_schedule([valid, bad])
+        assert report["valid_events"] == 1
+        assert len(report["errors"]) == 1
+        assert "Invalid end_time for Workshop" in report["errors"][0]
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"existing")
+        assert not exporter.export_symposium_schedule([valid, bad], output)
+        assert output.read_bytes() == b"existing"
+        assert set(tmp_path.iterdir()) == {output}
+
+    @pytest.mark.parametrize(
+        "timing",
+        [{"end_time": "2026-01-01T10:00:00.900+01:00"}, {"duration_hours": 0.5 / 3600}],
+    )
+    def test_same_calendar_second_preserves_existing_file(self, exporter, tmp_path, timing):
+        event = {"title": "Demo", "start_time": "2026-01-01T09:00:00.100Z", **timing}
+        report = exporter.validate_schedule([event])
+        assert report["valid_events"] == 0
+        assert f"Invalid {next(iter(timing))} for Demo" in report["errors"][0]
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"existing")
+        assert not exporter.export_symposium_schedule([event], output)
+        assert output.read_bytes() == b"existing"
+        assert set(tmp_path.iterdir()) == {output}
+
+    @pytest.mark.parametrize(
+        "timing",
+        [{"end_time": "2026-01-01T10:00:01.100+01:00"}, {"duration_hours": 0.2 / 3600}],
+    )
+    def test_subsecond_interval_crossing_second_round_trips(self, exporter, tmp_path, timing):
+        event = {"title": "Demo", "start_time": "2026-01-01T09:00:00.900Z", **timing}
+        output = tmp_path / "schedule.ics"
+        assert exporter.export_symposium_schedule([event], output)
+        (entry,) = icalendar.Calendar.from_ical(output.read_bytes()).walk("VEVENT")
+        assert entry.decoded("DTSTART") == datetime(2026, 1, 1, 9, tzinfo=timezone.utc)
+        assert entry.decoded("DTEND") - entry.decoded("DTSTART") == timedelta(seconds=1)
+
+    @pytest.mark.parametrize(
+        "end",
+        ["09:00:00.100000002", "09:00:00.900000002", "09:00:00.999999999"],
+    )
+    def test_timestamp_nanoseconds_cannot_order_identical_seconds(self, exporter, end):
+        event = {
+            "title": "Demo",
+            "start_time": pd.Timestamp("2026-01-01T09:00:00.900000001Z"),
+            "end_time": pd.Timestamp(f"2026-01-01T{end}Z"),
+        }
+        with pytest.raises(ValueError, match="Invalid end_time for Demo"):
+            exporter.parse_schedule_data(event)
+
+    def test_timestamp_subclass_publishes_whole_utc_seconds(self, exporter):
+        event = {
+            "title": "Demo",
+            "start_time": pd.Timestamp("2026-01-01T09:00:00.999999999Z"),
+            "end_time": pd.Timestamp("2026-01-01T10:00:01.000000001+01:00"),
+        }
+        calendar = exporter.create_ics_calendar(exporter.parse_schedule_data(event))
+        (entry,) = icalendar.Calendar.from_ical(calendar.to_ical()).walk("VEVENT")
+        assert entry.decoded("DTSTART") == datetime(2026, 1, 1, 9, tzinfo=timezone.utc)
+        assert entry.decoded("DTEND") == datetime(2026, 1, 1, 9, 0, 1, tzinfo=timezone.utc)
+
+    def test_structured_event_cannot_publish_an_empty_interval(self, exporter):
+        event = exporter.parse_schedule_data(
+            {"title": "Demo", "start_time": "2026-01-01T09:00:00.100Z"}
+        )[0]
+        event["end_time"] = event["start_time"] + timedelta(milliseconds=100)
+        with pytest.raises(ValueError, match="whole-second precision"):
+            exporter.create_ics_calendar([event])
+
+    @pytest.mark.parametrize("end", [None, "", "   "])
+    def test_blank_end_uses_duration(self, exporter, end):
+        event = {
+            "title": "Workshop",
+            "start_time": "2026-01-01T09:00:00Z",
+            "end_time": end,
+            "duration_hours": 1.5,
+        }
+        structured = exporter.parse_schedule_data(event)[0]
+        assert structured["end_time"] - structured["start_time"] == timedelta(minutes=90)
+
+    @pytest.mark.parametrize("duration", [None, "", "  ", float("nan")])
+    def test_missing_duration_defaults_to_one_hour(self, exporter, duration):
+        event = {
+            "title": "Opening",
+            "start_time": "2026-01-01T09:00:00Z",
+            "duration_hours": duration,
+        }
+        structured = exporter.parse_schedule_data(event)[0]
+        assert structured["end_time"] - structured["start_time"] == timedelta(hours=1)
+        assert exporter.validate_schedule([event])["valid_events"] == 1
+
+    @pytest.mark.parametrize("duration", [0, -1, "bad", float("inf"), True, "1e200"])
+    def test_invalid_duration_rejects_publication(self, exporter, tmp_path, duration):
+        valid = {"title": "Opening", "start_time": "2026-01-01T09:00:00Z"}
+        bad = {**valid, "title": "Workshop", "duration_hours": duration}
+        report = exporter.validate_schedule([valid, bad])
+        assert report["valid_events"] == 1
+        assert len(report["errors"]) == 1
+        assert "duration_hours" in report["errors"][0] and "Workshop" in report["errors"][0]
+        output = tmp_path / "schedule.ics"
+        output.write_bytes(b"existing")
+        assert not exporter.export_symposium_schedule([valid, bad], output)
+        assert output.read_bytes() == b"existing"
+
+    def test_explicit_end_time_and_empty_calendar_description(self, exporter):
+        event = {
+            "title": "Opening",
+            "start_time": "2026-01-01T09:00:00Z",
+            "end_time": "2026-01-01T09:15:00Z",
+            "duration_hours": 0,
+        }
+        events = exporter.parse_schedule_data(event)
+        assert events[0]["end_time"] - events[0]["start_time"] == timedelta(minutes=15)
+        assert "X-WR-CALDESC" not in exporter.create_ics_calendar(events, description="")
 
     def test_validate_schedule_valid(self, sample_schedule_data, exporter):
         """Test validating valid schedule."""

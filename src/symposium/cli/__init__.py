@@ -175,7 +175,10 @@ def main():
         help="Dimension reduction method",
     )
     visualize_embed_parser.add_argument(
-        "--n-components", type=int, default=2, help="Number of components"
+        "--n-components",
+        type=int,
+        default=2,
+        help="Requested components (scatter shows two or three fitted dimensions)",
     )
     visualize_embed_parser.add_argument(
         "--max-features", type=int, default=5000, help="Max TF-IDF features"
@@ -239,7 +242,10 @@ def main():
         help="Dimension reduction method for embeddings",
     )
     visualize_all_parser.add_argument(
-        "--n-components", type=int, default=2, help="Number of components for embeddings"
+        "--n-components",
+        type=int,
+        default=2,
+        help="Requested embedding components (PCA report targets at least 50 when available)",
     )
     visualize_all_parser.add_argument(
         "--threshold", type=float, default=0.3, help="Similarity threshold for networks"
@@ -305,19 +311,21 @@ def main():
         if args.subcommand == "embeddings":
             from symposium.cli.visualize import visualize_embeddings
 
-            visualize_embeddings(args)
+            success = visualize_embeddings(args)
         elif args.subcommand == "networks":
             from symposium.cli.visualize import visualize_networks
 
-            visualize_networks(args)
+            success = visualize_networks(args)
         elif args.subcommand == "distributions":
             from symposium.cli.visualize import visualize_distributions
 
-            visualize_distributions(args)
+            success = visualize_distributions(args)
         elif args.subcommand == "all":
             from symposium.cli.visualize import visualize_all
 
-            visualize_all(args)
+            success = visualize_all(args)
+        if success is False:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -25,7 +25,8 @@ Shows how much variance is explained by each principal component:
 Displays which terms/features contribute most to each component:
 - **Positive Loadings**: Features that increase component scores (green bars)
 - **Negative Loadings**: Features that decrease component scores (red bars)
-- **Top N Features**: Typically shows top 15 features per component
+- Each side shows up to 15 features per component by default. A component with
+  fewer loadings of one sign has a shorter or empty panel. Zero loadings are omitted.
 
 **Interpretation**:
 - High positive loadings → feature strongly associated with component
@@ -87,11 +88,16 @@ Three-dimensional plot of first three components:
 ### 7. Loadings Table (CSV)
 **File**: `pca_analysis_loadings_table.csv`
 
-Structured data export of all loadings:
+The table includes up to 20 terms per sign for each of the first ten components by default.
 - Component number and variance explained
 - Feature names and loading values
-- Positive/negative classifications
-- Rankings within each component
+- Strictly positive or negative classifications, with zeros omitted
+- Ranks starting at 1 separately for each sign and component
+
+The plot and CSV use the same selection rule. The most positive and most
+negative coefficients rank first on their respective sides. A feature appears
+at most once per component. The signs describe the fitted orientation of that
+component and can reverse in a different fit.
 
 **Use Cases**:
 - Further statistical analysis
@@ -179,6 +185,11 @@ symposium visualize all \
     --method pca \
     --n-components 50
 ```
+
+The scatter filename and title reflect the two or three fitted dimensions
+shown. The full fitted matrix remains available to the other PCA analyses.
+For example, a 50-component fit produces `embedding_pca_3d.png` when the
+plot shows the first three components.
 
 ### Python API Usage
 

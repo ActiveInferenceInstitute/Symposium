@@ -34,6 +34,13 @@ class DimensionReducer:
         self.config = config or {}
         self.random_state = 42
 
+    @staticmethod
+    def fitted_method(reducer: BaseEstimator) -> str:
+        """Return the CLI name of the fitted estimator, including the LSA and LDA aliases."""
+        name = type(reducer).__name__
+        aliases = {"TruncatedSVD": "lsa", "LatentDirichletAllocation": "lda"}
+        return aliases.get(name, name.lower())
+
     def perform_tfidf_and_reduction(
         self, documents: List[str], n_components: int = 50, method: str = "pca"
     ) -> Tuple[Optional[np.ndarray], Optional[TfidfVectorizer], Optional[Any]]:
@@ -195,7 +202,12 @@ class DimensionReducer:
                     f"Unknown reduction method: {method}. Available: {available_methods}"
                 )
 
-            logger.info(f"Reduced {len(documents)} documents to {n_components}D using {method}")
+            logger.info(
+                "Reduced %d documents to %dD using %s",
+                len(documents),
+                reduced_matrix.shape[1],
+                self.fitted_method(reducer),
+            )
             return reduced_matrix, vectorizer, reducer
 
         except Exception as e:
@@ -210,7 +222,7 @@ class DimensionReducer:
         Args:
             vectorizer: TF-IDF vectorizer
             reducer: Dimension reduction model
-            n_features: Number of top features per component
+            n_features: Maximum number of terms for each fitted component
 
         Returns:
             Dictionary mapping component names to feature lists
@@ -220,12 +232,11 @@ class DimensionReducer:
                 return {}
 
             feature_names = vectorizer.get_feature_names_out()
-            n_components = min(n_features, reducer.components_.shape[0])
+            limit = max(0, min(n_features, len(feature_names)))
 
             top_features = {}
-            for i in range(n_components):
-                component = reducer.components_[i]
-                top_indices = component.argsort()[-n_features:][::-1]
+            for i, component in enumerate(reducer.components_):
+                top_indices = component.argsort()[::-1][:limit]
                 top_features[f"Component_{i + 1}"] = [feature_names[idx] for idx in top_indices]
 
             return top_features

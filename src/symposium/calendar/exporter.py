@@ -1,6 +1,7 @@
 """Calendar export functionality for symposium schedules."""
 
 import logging
+import math
 import os
 import uuid
 from datetime import datetime, timedelta
@@ -12,6 +13,24 @@ import pytz
 from icalendar import Calendar, Event
 
 logger = logging.getLogger(__name__)
+
+
+def _ics_interval(start: datetime, end: datetime) -> tuple[datetime, datetime]:
+    """Check the UTC seconds that the iCalendar writer will actually publish."""
+
+    def utc_second(value: datetime) -> datetime:
+        # Datetime subclasses can retain nanoseconds when microsecond is set to zero.
+        dt = value.astimezone(pytz.UTC)
+        return datetime(dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second, tzinfo=pytz.UTC)
+
+    try:
+        first = utc_second(start)
+        last = utc_second(end)
+    except OverflowError as exc:
+        raise ValueError("timestamp outside the UTC calendar range") from exc
+    if last <= first:
+        raise ValueError("expected a time after start_time at whole-second precision")
+    return first, last
 
 
 class ScheduleExporter:
@@ -68,7 +87,7 @@ class ScheduleExporter:
 
         Returns:
             Structured event dictionary or None for missing required fields.
-            Invalid timestamps raise ValueError instead of publishing invented times.
+            Invalid timestamps or durations raise ValueError to prevent partial publication.
         """
         try:
             # Required fields validation
@@ -82,11 +101,14 @@ class ScheduleExporter:
 
             start_dt = self._parse_datetime(event["start_time"])
             end_time = event.get("end_time")
-            end_dt = (
-                self._parse_datetime(end_time)
-                if end_time
-                else start_dt + timedelta(hours=event.get("duration_hours", 1))
-            )
+            if end_time is not None and not (isinstance(end_time, str) and not end_time.strip()):
+                try:
+                    end_dt = self._parse_datetime(end_time)
+                    _ics_interval(start_dt, end_dt)
+                except ValueError as exc:
+                    raise ValueError(f"Invalid end_time for {event['title']}: {exc}") from exc
+            else:
+                end_dt = self._end_from_duration(start_dt, event)
 
             # Structure the event
             structured = {
@@ -111,15 +133,39 @@ class ScheduleExporter:
             logger.error(f"Error structuring event {event.get('title', 'Unknown')}: {e}")
             return None
 
+    @staticmethod
+    def _end_from_duration(start: datetime, event: Dict[str, Any]) -> datetime:
+        """Default a missing duration to one hour and reject an invalid supplied value."""
+        value = event.get("duration_hours")
+        if (
+            value is None
+            or (isinstance(value, str) and not value.strip())
+            or (isinstance(value, float) and math.isnan(value))
+        ):
+            value = 1
+
+        try:
+            hours = float(value)
+            if isinstance(value, bool) or not math.isfinite(hours) or hours <= 0:
+                raise ValueError
+            end = start + timedelta(hours=hours)
+            _ics_interval(start, end)
+            return end
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise ValueError(
+                f"Invalid duration_hours for {event['title']}: expected a positive finite duration "
+                "that advances the calendar by at least one displayed second"
+            ) from exc
+
     def _parse_datetime(self, time_str: str | datetime) -> datetime:
         """Preserve ISO instants; interpret naive values in the configured timezone."""
         try:
             dt = time_str if isinstance(time_str, datetime) else datetime.fromisoformat(time_str)
-        except (TypeError, ValueError) as exc:
+            if dt.tzinfo is None:
+                return self.timezone.localize(dt)
+            return dt.astimezone(self.timezone)
+        except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError(f"Invalid event datetime: {time_str!r}") from exc
-        if dt.tzinfo is None:
-            return self.timezone.localize(dt)
-        return dt.astimezone(self.timezone)
 
     def create_ics_calendar(
         self,
@@ -143,6 +189,8 @@ class ScheduleExporter:
         cal.add("calscale", "GREGORIAN")
         cal.add("method", "PUBLISH")
         cal.add("x-wr-calname", calendar_name)
+        if description:
+            cal.add("x-wr-caldesc", description)
         cal.add("x-wr-timezone", str(self.timezone))
 
         # Add events to calendar
@@ -167,11 +215,15 @@ class ScheduleExporter:
         # Basic event properties
         event.add("uid", event_data["uid"])
         event.add("summary", event_data["title"])
-        event.add("dtstart", event_data["start_time"])
-        event.add("dtend", event_data["end_time"])
-        event.add("dtstamp", datetime.now(self.timezone))
-        event.add("created", datetime.now(self.timezone))
-        event.add("last-modified", datetime.now(self.timezone))
+        # A local time with TZID cannot distinguish the two instants in
+        # a repeated clock hour. UTC preserves the offset chosen by the author.
+        start, end = _ics_interval(event_data["start_time"], event_data["end_time"])
+        event.add("dtstart", start)
+        event.add("dtend", end)
+        now = datetime.now(pytz.UTC)
+        event.add("dtstamp", now)
+        event.add("created", now)
+        event.add("last-modified", now)
 
         # Optional properties
         if event_data["description"]:
@@ -314,30 +366,36 @@ class ScheduleExporter:
             # Load CSV data
             import pandas as pd
 
-            df = pd.read_csv(csv_path)
+            # Preserve blank optional fields. Values such as #N/A or NULL must
+            # reach timestamp validation instead of silently becoming blank.
+            df = pd.read_csv(csv_path, keep_default_na=False)
 
             # Convert to schedule format and structure events
             events = []
             for _, row in df.iterrows():
+                duration = row.get("duration_hours")
+                end_time = row.get("end_time")
                 event = {
                     "title": row.get("title", row.get("session", "Untitled")),
                     "start_time": row.get("start_time", row.get("datetime", "")),
+                    "end_time": None if pd.isna(end_time) else str(end_time).strip(),
                     "description": row.get("description", row.get("abstract", "")),
                     "location": row.get("location", row.get("venue", "")),
                     "speakers": [
                         s.strip() for s in str(row.get("speakers", "")).split(",") if s.strip()
                     ],
                     "category": row.get("category", row.get("type", "General")),
-                    "duration_hours": row.get("duration_hours", 1),
+                    "duration_hours": None if pd.isna(duration) else duration,
                 }
                 events.append(event)
 
-            # Structure events properly
+            # Validate the entire input before replacing a published calendar.
             structured_events = []
             for event in events:
                 structured = self._structure_event(event)
-                if structured:
-                    structured_events.append(structured)
+                if structured is None:
+                    raise ValueError("CSV event is missing a required title or start_time")
+                structured_events.append(structured)
 
             if not structured_events:
                 logger.error("No valid events found in CSV data")

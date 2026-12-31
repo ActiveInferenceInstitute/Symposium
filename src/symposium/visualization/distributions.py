@@ -272,7 +272,9 @@ class DistributionPlotter:
                 np.array([len(doc.split()) for doc, lab in zip(documents, labels) if lab == label])
                 for label in unique_labels
             ]
-            axes[1, 0].boxplot(lengths_by_category, tick_labels=unique_labels)
+            # Box positions start at one. The boxplot label keyword changed in 3.9.
+            axes[1, 0].boxplot(lengths_by_category)
+            axes[1, 0].set_xticks(range(1, len(unique_labels) + 1), labels=unique_labels)
             axes[1, 0].set_title("Document Length Distribution by Category", fontweight="bold")
             axes[1, 0].set_ylabel("Word Count")
             axes[1, 0].tick_params(axis="x", rotation=45)
