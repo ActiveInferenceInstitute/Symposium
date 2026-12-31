@@ -15,7 +15,7 @@ classifiers = [
 dependencies = [
     "pandas>=3.1.2",
     "numpy>=2.5.5",
-    "openai>=3.74.1",
+    "openai>=3.76.1",
     "python-dotenv>=1.0.0",
     "backoff>=2.0.0",
     "matplotlib>=3.7.0",
@@ -38,7 +38,7 @@ dev = [
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.11.0",
     "ruff>=0.17.8",
-    "mypy>=2.4.1",
+    "mypy>=2.5.0",
     "httpx>=0.29.0,<1",
 ]
 
