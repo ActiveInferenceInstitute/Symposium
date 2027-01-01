@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,6 +32,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: "3.12"
+          enable-cache: true
       - name: Install locked dependencies
         run: uv sync --locked --extra dev --python 3.12
       - name: Lint arm
@@ -51,6 +53,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python-version }}
+          enable-cache: true
       - name: Install locked dependencies
         run: uv sync --locked --extra dev --python "${{ matrix.python-version }}"
       - name: Test arm
@@ -65,6 +68,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: "3.12"
+          enable-cache: true
       - name: Install locked dependencies
         run: uv sync --locked --extra dev --python 3.12
       - name: Build arm
@@ -85,5 +89,6 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           python-version: "3.12"
+          enable-cache: true
       - name: GNN conformance arm
         run: ./gate.sh gnn
