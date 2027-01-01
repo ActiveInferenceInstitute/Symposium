@@ -1,16 +1,10 @@
 name: Publish approved Symposium Pages
 
+# Publishing requires an approved workflow_dispatch run. Pushes are verified by
+# the Tests workflow's build arm (`./gate.sh build` + `./gate.sh program`, which
+# also renders the public site into a temporary directory) instead of rebuilding
+# Pages on every push.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'data/public/2026/**'
-      - 'src/symposium/organizing/**'
-      - 'src/symposium/cli/**'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'gate.sh'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
     inputs:
       approved_sha:
@@ -28,7 +22,10 @@ concurrency:
 jobs:
   build:
     timeout-minutes: 120
-    if: github.ref == 'refs/heads/main'
+    # Skip the full site build unless this dispatch can actually publish.
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      inputs.approved_sha == github.sha && github.run_attempt == '1'
     runs-on: ubuntu-latest
     outputs:
       approved: ${{ steps.approval.outcome }}
